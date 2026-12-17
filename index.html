@@ -2,105 +2,357 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Настройки</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ToshaWatch</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  :root {
+    --bg: #0b0b0d;
+    --card: #15161a;
+    --line: #26282e;
+    --text: #f3f4f6;
+    --muted: #8b8f99;
+    --accent: #22c3e6;
+    --accent-text: #05161b;
+  }
+  * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, system-ui, sans-serif;
     margin: 0;
-    padding: 16px;
-    background: var(--tg-theme-bg-color, #ffffff);
-    color: var(--tg-theme-text-color, #000000);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 88px;
+    -webkit-tap-highlight-color: transparent;
   }
-  h2 { margin: 0 0 12px; font-size: 20px; }
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 16px 8px;
+  }
+  .hi { font-size: 22px; font-weight: 700; }
+  .who { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #22c3e6, #6366f1);
+    display: grid; place-items: center; font-weight: 700; font-size: 18px;
+  }
+  .tab { display: none; padding: 8px 16px 16px; }
+  .tab.active { display: block; }
+  h3 { font-size: 16px; margin: 20px 0 10px; font-weight: 600; }
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 18px; padding: 16px; margin-bottom: 12px;
+  }
+  .hero {
+    background: linear-gradient(160deg, #0e3440 0%, #0b1f26 60%, #15161a 100%);
+    border-color: #1d4a57;
+  }
+  .hero .title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .hero .desc { font-size: 14px; color: #b8c4cc; margin-bottom: 14px; }
+  .btn {
+    width: 100%; border: 0; border-radius: 14px; padding: 14px;
+    font-size: 16px; font-weight: 600; background: var(--accent);
+    color: var(--accent-text); cursor: pointer;
+  }
+  .btn.ghost { background: #1f2127; color: var(--text); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .plan {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 10px; text-align: center; cursor: pointer;
+  }
+  .plan .name { font-size: 13px; color: var(--muted); }
+  .plan .price { font-size: 20px; font-weight: 700; margin: 6px 0 2px; }
+  .plan .unit { font-size: 12px; color: var(--muted); }
   .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(128, 128, 128, 0.25);
-    font-size: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; gap: 12px;
   }
-  input[type=checkbox] { width: 22px; height: 22px; }
-  button {
-    width: 100%;
-    margin-top: 16px;
-    padding: 14px;
-    border: 0;
-    border-radius: 12px;
-    font-size: 16px;
-    background: var(--tg-theme-button-color, #2481cc);
-    color: var(--tg-theme-button-text-color, #ffffff);
+  .row:last-child { border-bottom: 0; }
+  .row .label { color: var(--muted); }
+  .step { display: flex; gap: 12px; align-items: center; padding: 10px 0; font-size: 15px; }
+  .step .n {
+    width: 32px; height: 32px; border-radius: 10px; background: #1f2127;
+    display: grid; place-items: center; font-weight: 700; flex: none;
   }
+  .switch { position: relative; width: 46px; height: 28px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span {
+    position: absolute; inset: 0; background: #2b2e36; border-radius: 28px;
+    transition: .2s;
+  }
+  .switch span::before {
+    content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch input:checked + span { background: var(--accent); }
+  .switch input:checked + span::before { transform: translateX(18px); }
+  .cmd { font-family: ui-monospace, Menlo, monospace; color: var(--accent); font-size: 15px; }
+  .cmd-desc { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .bottom {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: #0f1013; border-top: 1px solid var(--line);
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+  }
+  .bottom button {
+    background: none; border: 0; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 12px; cursor: pointer;
+  }
+  .bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .bottom button.active { color: var(--text); }
+  .bottom button.active svg { stroke: var(--accent); }
 </style>
 </head>
 <body>
-<h2 id="title"></h2>
-<div id="rows"></div>
-<button id="save"></button>
+
+<header class="top">
+  <div>
+    <div class="hi" id="hi"></div>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="avatar" id="avatar"></div>
+</header>
+
+<!-- Главная -->
+<section class="tab active" id="tab-home">
+  <div class="card hero" id="hero"></div>
+  <h3 data-i18n="tariffs"></h3>
+  <div class="grid" id="plans"></div>
+  <h3 data-i18n="howto"></h3>
+  <div class="card">
+    <div class="step"><div class="n">1</div><div data-i18n="step1"></div></div>
+    <div class="step"><div class="n">2</div><div data-i18n="step2"></div></div>
+    <div class="step"><div class="n">3</div><div data-i18n="step3"></div></div>
+  </div>
+</section>
+
+<!-- Подписка -->
+<section class="tab" id="tab-sub">
+  <div class="card hero">
+    <div class="title" data-i18n="subTitle"></div>
+    <div class="desc" id="subStatus"></div>
+    <button class="btn" id="buyBtn" data-i18n="buy"></button>
+  </div>
+  <h3 data-i18n="payHow"></h3>
+  <div class="card" data-i18n="payText"></div>
+</section>
+
+<!-- Профиль -->
+<section class="tab" id="tab-profile">
+  <div class="card">
+    <div class="row"><span class="label" data-i18n="name"></span><span id="pName"></span></div>
+    <div class="row"><span class="label" data-i18n="username"></span><span id="pUser"></span></div>
+    <div class="row"><span class="label" data-i18n="uid"></span><span id="pId"></span></div>
+    <div class="row"><span class="label" data-i18n="regState"></span><span id="pReg"></span></div>
+    <div class="row"><span class="label" data-i18n="subState"></span><span id="pSub"></span></div>
+  </div>
+  <h3 data-i18n="settings"></h3>
+  <div class="card" id="settings"></div>
+  <button class="btn" id="saveBtn" data-i18n="save"></button>
+</section>
+
+<!-- Команды -->
+<section class="tab" id="tab-cmd">
+  <h3 data-i18n="cmdTitle"></h3>
+  <div class="card" id="cmds"></div>
+</section>
+
+<nav class="bottom">
+  <button data-tab="tab-home" class="active">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span data-i18n="navHome"></span>
+  </button>
+  <button data-tab="tab-sub">
+    <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+    <span data-i18n="navSub"></span>
+  </button>
+  <button data-tab="tab-profile">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+    <span data-i18n="navProfile"></span>
+  </button>
+  <button data-tab="tab-cmd">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+    <span data-i18n="navCmd"></span>
+  </button>
+</nav>
 
 <script>
   const tg = window.Telegram.WebApp;
   tg.ready();
   tg.expand();
 
-  const L = {
+  // Данные, которые бот передаёт в адресе страницы
+  const q = new URLSearchParams(location.search);
+  const lang = q.get('lang') === 'en' ? 'en' : 'ru';
+  const reg = q.get('reg') === '1';
+  const active = q.get('act') === '1';
+  const subStatus = q.get('sst') || '';
+  const prices = { d10: q.get('p_d10'), d30: q.get('p_d30'), life: q.get('p_life') };
+  const user = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+
+  const T = {
     ru: {
-      title: 'Настройки',
-      save: 'Сохранить',
+      hiName: 'Привет', guest: 'Гость',
+      tariffs: 'Тарифы', howto: 'Как подключить',
+      step1: 'Зарегистрируйтесь или возьмите пробный период',
+      step2: 'Купите тариф в чате с ботом',
+      step3: 'Бот начнёт сохранять и присылать сообщения',
+      welcomeTitle: 'Добро пожаловать', welcomeDesc: 'Зарегистрируйтесь, чтобы начать. Аккаунт определяется по вашему Telegram, пароль не нужен.',
+      register: 'Зарегистрироваться',
+      activeTitle: 'Подписка активна', activeDesc: '',
+      noSubTitle: 'Подписки пока нет', noSubDesc: 'Выберите тариф или возьмите пробный период.',
+      openPlans: 'Открыть тарифы', trial: 'Пробный период',
+      subTitle: 'Подписка', buy: 'Купить или продлить', payHow: 'Как оплатить',
+      payText: 'Тариф выбирается и оплачивается в чате с ботом. Кнопка выше откроет его.',
+      name: 'Имя', username: 'Юзернейм', uid: 'ID', regState: 'Регистрация', subState: 'Подписка',
+      yes: 'Зарегистрирован', no: 'Не зарегистрирован',
+      settings: 'Настройки', save: 'Сохранить',
+      cmdTitle: 'Команды',
+      navHome: 'Главная', navSub: 'Подписка', navProfile: 'Профиль', navCmd: 'Команды',
       items: {
-        del_notify: 'Показывать удалённые сообщения',
-        edit_notify: 'Показывать изменённые сообщения',
-        voice: 'Расшифровывать голосовые',
-        save_media: 'Сохранять фото и медиа',
-        digest: 'Ежедневный дайджест',
-        quiet_night: 'Тихие часы (00–08)'
-      }
+        del_notify: 'Показывать удалённые', edit_notify: 'Показывать изменённые',
+        voice: 'Расшифровывать голосовые', save_media: 'Сохранять фото и медиа',
+        digest: 'Ежедневный дайджест', quiet_night: 'Тихие часы (00–08)'
+      },
+      days: 'дней', forever: 'Навсегда', unit: '⭐ / мес.',
+      cmds: [
+        ['/cabinet', 'Личный кабинет'], ['/sub', 'Подписка и тарифы'],
+        ['/settings', 'Настройки'], ['/promo', 'Промокод'],
+        ['/ref', 'Рефералка'], ['/lang', 'Язык'], ['/tz', 'Часовой пояс'],
+        ['/help', 'Все команды']
+      ]
     },
     en: {
-      title: 'Settings',
-      save: 'Save',
+      hiName: 'Hi', guest: 'Guest',
+      tariffs: 'Plans', howto: 'How to start',
+      step1: 'Register or start the free trial',
+      step2: 'Buy a plan in the chat with the bot',
+      step3: 'The bot starts saving and forwarding messages',
+      welcomeTitle: 'Welcome', welcomeDesc: 'Register to start. Your account is detected from Telegram, no password needed.',
+      register: 'Register',
+      activeTitle: 'Subscription active', activeDesc: '',
+      noSubTitle: 'No subscription yet', noSubDesc: 'Choose a plan or start the free trial.',
+      openPlans: 'Open plans', trial: 'Free trial',
+      subTitle: 'Subscription', buy: 'Buy or renew', payHow: 'How to pay',
+      payText: 'The plan is chosen and paid for in the chat with the bot. The button above opens it.',
+      name: 'Name', username: 'Username', uid: 'ID', regState: 'Registration', subState: 'Subscription',
+      yes: 'Registered', no: 'Not registered',
+      settings: 'Settings', save: 'Save',
+      cmdTitle: 'Commands',
+      navHome: 'Home', navSub: 'Plan', navProfile: 'Profile', navCmd: 'Commands',
       items: {
-        del_notify: 'Show deleted messages',
-        edit_notify: 'Show edited messages',
-        voice: 'Transcribe voice messages',
-        save_media: 'Save photos and media',
-        digest: 'Daily digest',
-        quiet_night: 'Quiet hours (00–08)'
-      }
+        del_notify: 'Show deleted messages', edit_notify: 'Show edited messages',
+        voice: 'Transcribe voice messages', save_media: 'Save photos and media',
+        digest: 'Daily digest', quiet_night: 'Quiet hours (00–08)'
+      },
+      days: 'days', forever: 'Lifetime', unit: '⭐ / mo.',
+      cmds: [
+        ['/cabinet', 'Personal cabinet'], ['/sub', 'Subscription and plans'],
+        ['/settings', 'Settings'], ['/promo', 'Promo code'],
+        ['/ref', 'Referrals'], ['/lang', 'Language'], ['/tz', 'Time zone'],
+        ['/help', 'All commands']
+      ]
     }
   };
+  const L = T[lang];
 
-  // Язык и текущие значения бот передаёт в адресе страницы
-  const params = new URLSearchParams(location.search);
-  const T = L[params.get('lang') === 'en' ? 'en' : 'ru'];
-
-  document.getElementById('title').textContent = T.title;
-  document.getElementById('save').textContent = T.save;
-
-  const rows = document.getElementById('rows');
-  for (const key of Object.keys(T.items)) {
-    const label = document.createElement('label');
-    label.className = 'row';
-    const text = document.createElement('span');
-    text.textContent = T.items[key];
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.id = key;
-    box.checked = params.get(key) === '1';
-    label.append(text, box);
-    rows.append(label);
+  // Отправка действия боту. После sendData приложение закрывается, бот отвечает в чате.
+  function send(obj) {
+    try {
+      tg.sendData(JSON.stringify(obj));
+    } catch (e) {
+      alert(lang === 'en' ? 'Open this page from the bot button.' : 'Откройте страницу кнопкой из бота.');
+    }
   }
 
-  document.getElementById('save').onclick = () => {
-    const data = {};
-    for (const key of Object.keys(T.items)) {
-      data[key] = document.getElementById(key).checked ? 1 : 0;
-    }
-    // Мини-апп отправит данные боту и закроется
-    tg.sendData(JSON.stringify(data));
+  // Подписи
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = L[el.dataset.i18n];
+    if (typeof v === 'string') el.textContent = v;
+  });
+
+  // Шапка и профиль
+  const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || L.guest;
+  document.getElementById('hi').textContent = L.hiName + ', ' + (user.first_name || L.guest);
+  document.getElementById('who').textContent = user.username ? '@' + user.username : '';
+  document.getElementById('avatar').textContent = (user.first_name || 'T').charAt(0).toUpperCase();
+  document.getElementById('pName').textContent = fullName;
+  document.getElementById('pUser').textContent = user.username ? '@' + user.username : '—';
+  document.getElementById('pId').textContent = user.id || '—';
+  document.getElementById('pReg').textContent = reg ? L.yes : L.no;
+  document.getElementById('pSub').textContent = active ? L.activeTitle : L.noSubTitle;
+  document.getElementById('subStatus').textContent = subStatus;
+
+  // Главная: приветственный блок в зависимости от регистрации и подписки
+  const hero = document.getElementById('hero');
+  if (!reg) {
+    hero.innerHTML = '<div class="title">' + L.welcomeTitle + '</div><div class="desc">' + L.welcomeDesc +
+      '</div><button class="btn" id="regBtn">' + L.register + '</button>';
+    document.getElementById('regBtn').onclick = () => send({ action: 'register' });
+  } else if (active) {
+    hero.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc">' + subStatus + '</div>' +
+      '<button class="btn ghost" id="subBtn">' + L.openPlans + '</button>';
+    document.getElementById('subBtn').onclick = () => send({ action: 'sub' });
+  } else {
+    hero.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc + '</div>' +
+      '<button class="btn" id="trialBtn">' + L.trial + '</button>';
+    document.getElementById('trialBtn').onclick = () => send({ action: 'start' });
+  }
+
+  // Тарифы (цены берутся из бота)
+  const plansBox = document.getElementById('plans');
+  [['d10', '10 ' + L.days, prices.d10],
+   ['d30', '30 ' + L.days, prices.d30],
+   ['life', L.forever, prices.life]].forEach(([code, label, price]) => {
+    if (!price) return;
+    const d = document.createElement('div');
+    d.className = 'plan';
+    d.innerHTML = '<div class="name">' + label + '</div><div class="price">⭐ ' + price +
+      '</div><div class="unit">' + L.unit + '</div>';
+    d.onclick = () => send({ action: 'sub' });
+    plansBox.append(d);
+  });
+
+  // Кнопка на вкладке «Подписка»
+  document.getElementById('buyBtn').onclick = () => send({ action: 'sub' });
+
+  // Настройки (переключатели)
+  const box = document.getElementById('settings');
+  const params = q;
+  Object.keys(L.items).forEach(key => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span>' + L.items[key] + '</span><label class="switch"><input type="checkbox" id="' + key +
+      '"' + (params.get(key) === '1' ? ' checked' : '') + '><span></span></label>';
+    box.append(row);
+  });
+  document.getElementById('saveBtn').onclick = () => {
+    const data = { action: 'settings' };
+    Object.keys(L.items).forEach(key => { data[key] = document.getElementById(key).checked ? 1 : 0; });
+    send(data);
   };
+
+  // Команды (короткий список)
+  const cmds = document.getElementById('cmds');
+  L.cmds.forEach(([c, d]) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.flexDirection = 'column';
+    row.style.alignItems = 'flex-start';
+    row.innerHTML = '<div class="cmd">' + c + '</div><div class="cmd-desc">' + d + '</div>';
+    cmds.append(row);
+  });
+
+  // Переключение вкладок
+  document.querySelectorAll('.bottom button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.bottom button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo(0, 0);
+    };
+  });
 </script>
 </body>
 </html>
