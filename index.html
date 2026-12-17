@@ -158,7 +158,6 @@
     <button data-block="bot" data-i18n="blockBot"></button>
   </div>
   <div class="card" id="cmdList" style="margin-top:12px"></div>
-  <div class="hint" data-i18n="cmdHint"></div>
 </section>
 
 <!-- Профиль -->
@@ -451,11 +450,10 @@
     const list = document.getElementById('cmdList');
     list.innerHTML = '';
     const items = block === 'chat' ? L.chatCmds : L.botCmds;
-    items.forEach(([c, d, run]) => {
+    items.forEach(([c, d]) => {
       const row = document.createElement('div');
-      row.className = 'cmd-item' + (run ? ' run' : '');
+      row.className = 'cmd-item';
       row.innerHTML = '<div class="cmd">' + c + '</div><div class="cmd-desc">' + d + '</div>';
-      if (run) row.onclick = () => runCmd(c);
       list.append(row);
     });
   }
