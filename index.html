@@ -8,7 +8,7 @@
 <style>
   :root {
     --bg: #0b0b0d; --card: #15161a; --line: #26282e; --text: #f3f4f6; --muted: #8b8f99;
-    --accent: #22c3e6; --accent-text: #05161b; --ghost: #1f2127;
+    --accent: #22c3e6; --accent-text: #05161b; --ghost: #1f2127; --danger: #e5484d;
   }
   * { box-sizing: border-box; }
   body {
@@ -20,10 +20,11 @@
   .hi { font-size: 22px; font-weight: 700; }
   .who { font-size: 13px; color: var(--muted); margin-top: 2px; }
   .avatar {
-    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    width: 44px; height: 44px; border-radius: 50%; flex: none; overflow: hidden;
     background: linear-gradient(135deg, #22c3e6, #6366f1);
     display: grid; place-items: center; font-weight: 700; font-size: 18px;
   }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .tab { display: none; padding: 8px 16px 16px; }
   .tab.active { display: block; }
   h3 { font-size: 16px; margin: 20px 0 10px; font-weight: 600; }
@@ -33,13 +34,18 @@
   }
   .hero { background: linear-gradient(160deg, #0e3440 0%, #0b1f26 60%, #15161a 100%); border-color: #1d4a57; }
   .title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-  .desc { font-size: 14px; color: #b8c4cc; margin-bottom: 14px; }
+  .title.s { font-size: 17px; }
+  .desc { font-size: 14px; color: #b8c4cc; margin-bottom: 12px; }
+  .muted { color: var(--muted); font-size: 14px; }
   .btn {
     width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 600;
     background: var(--accent); color: var(--accent-text); cursor: pointer; margin-top: 8px;
   }
   .btn.ghost { background: var(--ghost); color: var(--text); }
-  .btn.small { width: auto; padding: 10px 14px; font-size: 14px; margin-top: 0; }
+  .btn.danger { background: var(--danger); color: #fff; }
+  .btn.small { width: auto; padding: 9px 12px; font-size: 14px; margin-top: 0; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btns .btn { flex: 1; }
   input.text {
     width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line);
     background: #0f1013; color: var(--text); font-size: 16px; text-transform: uppercase;
@@ -47,7 +53,7 @@
   .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .plan {
     background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 14px 10px; text-align: center; cursor: pointer;
+    padding: 14px 10px; text-align: center;
   }
   .plan .name { font-size: 13px; color: var(--muted); }
   .plan .price { font-size: 20px; font-weight: 700; margin: 6px 0 2px; }
@@ -63,25 +69,33 @@
     width: 32px; height: 32px; border-radius: 10px; background: var(--ghost);
     display: grid; place-items: center; font-weight: 700; flex: none;
   }
-  .rev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .rev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
   .rev-avg { font-size: 22px; font-weight: 700; }
   .rev-avg small { font-size: 13px; color: var(--muted); font-weight: 400; }
   .rev-item { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .rev-item .who2 { font-weight: 600; }
   .rev-item .c { color: #b8c4cc; margin-top: 4px; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card);
+  .person { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+  .person:first-child { border-top: 0; }
+  .person .info { flex: 1; min-width: 0; }
+  .person .pname { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .person .psub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .badge { font-size: 11px; color: var(--danger); margin-left: 6px; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: var(--card);
     border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
   .seg button {
-    border: 0; background: none; color: var(--muted); padding: 10px; border-radius: 10px;
-    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 0; background: none; color: var(--muted); padding: 10px 6px; border-radius: 10px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .seg button.active { background: var(--ghost); color: var(--text); }
-  .cmd-item { padding: 12px 0; border-bottom: 1px solid var(--line); cursor: default; }
-  .cmd-item:last-child { border-bottom: 0; }
-  .cmd-item.run { cursor: pointer; }
-  .cmd { font-family: ui-monospace, Menlo, monospace; color: var(--accent); font-size: 15px; }
-  .cmd-desc { color: var(--muted); font-size: 13px; margin-top: 3px; }
-  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .cats button {
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    padding: 14px 10px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .cats button.wide { grid-column: 1 / -1; }
+  .cmdtext { font-size: 15px; line-height: 1.55; }
+  .cmdtext code { color: var(--accent); font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
   .switch { position: relative; width: 46px; height: 28px; flex: none; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .switch span { position: absolute; inset: 0; background: #2b2e36; border-radius: 28px; transition: .2s; }
@@ -120,14 +134,14 @@
   <div class="card hero" id="hero"></div>
 
   <div class="card">
-    <div class="title" style="font-size:17px" data-i18n="promoTitle"></div>
-    <div class="desc" style="margin-bottom:10px" data-i18n="promoDesc"></div>
+    <div class="title s" data-i18n="promoTitle"></div>
+    <div class="desc" data-i18n="promoDesc"></div>
     <input class="text" id="promoCode" maxlength="40" autocomplete="off">
     <button class="btn" id="promoBtn" data-i18n="promoBtn"></button>
   </div>
 
-  <h3 data-i18n="tariffs"></h3>
-  <div class="grid" id="plans"></div>
+  <h3 data-i18n="people"></h3>
+  <div class="card" id="people"></div>
 
   <h3 data-i18n="reviews"></h3>
   <div class="card" id="reviews"></div>
@@ -145,19 +159,29 @@
   <div class="card hero">
     <div class="title" data-i18n="subTitle"></div>
     <div class="desc" id="subStatus"></div>
-    <button class="btn" id="buyBtn" data-i18n="buy"></button>
+    <button class="btn" id="buyBtn" data-i18n="buyOwn"></button>
   </div>
-  <h3 data-i18n="payHow"></h3>
-  <div class="card" data-i18n="payText"></div>
+
+  <h3 data-i18n="forMe"></h3>
+  <div class="grid" id="planOwn"></div>
+  <button class="btn ghost" id="buyOwnBtn" data-i18n="buyOwn"></button>
+
+  <h3 data-i18n="family"></h3>
+  <div class="grid" id="planFam"></div>
+  <button class="btn ghost" id="buyFamBtn" data-i18n="buyFam"></button>
+
+  <h3 data-i18n="gift"></h3>
+  <div class="card">
+    <div class="desc" data-i18n="giftDesc"></div>
+    <button class="btn ghost" id="giftBtn" data-i18n="buyGift"></button>
+  </div>
+  <div class="hint muted" data-i18n="payText"></div>
 </section>
 
 <!-- Команды -->
 <section class="tab" id="tab-cmd">
-  <div class="seg" id="cmdSeg">
-    <button data-block="chat" class="active" data-i18n="blockChat"></button>
-    <button data-block="bot" data-i18n="blockBot"></button>
-  </div>
-  <div class="card" id="cmdList" style="margin-top:12px"></div>
+  <div class="seg" id="cmdSeg"></div>
+  <div class="card" id="cmdBody" style="margin-top:12px"></div>
 </section>
 
 <!-- Профиль -->
@@ -204,9 +228,23 @@
   const reg = q.get('reg') === '1';
   const active = q.get('act') === '1';
   const subStatus = q.get('sst') || '';
-  const prices = { d10: q.get('p_d10'), d30: q.get('p_d30'), life: q.get('p_life') };
-  let reviews = { avg: 0, n: 0, items: [] };
-  try { reviews = JSON.parse(q.get('rv') || '{}'); } catch (e) {}
+
+  // Параметр d: base64url(JSON) с ценами, людьми и отзывами
+  function decodeD(s) {
+    if (!s) return {};
+    try {
+      let b = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return {}; }
+  }
+  const D = decodeD(q.get('d'));
+  const PL = D.pl || {};
+  const FAM = D.fam || {};
+  const PEOPLE = D.people || [];
+  const REV = D.reviews || { avg: 0, n: 0, items: [] };
+  const IS_ADMIN = D.adm === 1;
 
   // Имя и ID: из Telegram, а если их нет, то из адреса (их передаёт бот)
   const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
@@ -214,139 +252,81 @@
     first_name: tgUser.first_name || q.get('name') || '',
     last_name: tgUser.last_name || '',
     username: tgUser.username || q.get('uname') || '',
-    id: tgUser.id || q.get('uid') || ''
+    id: tgUser.id || q.get('uid') || '',
+    photo: tgUser.photo_url || ''
   };
+
+  // Разделы справки: тексты из help2.py (подставляются при сборке)
+  const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеком", "rows": [[{"key": "c_day", "label": "☀️ Повседневные", "text": "<b>Повседневные<\/b>\n\n<code>/pin<\/code>, <code>/unpin<\/code> — ответом на сообщение: закрепить и открепить\n<code>/circle<\/code> — ответом на видео: сделать кружок прямо в чате\n<code>/tr_en текст<\/code> — переведу и заменю твоё сообщение (en, ru, de, fr, es, ja и любой другой язык)\n<code>/tr_ru ответом на чужое сообщение<\/code> — пришлю перевод сюда\n<code>/langs<\/code> — языки\n<code>/sum<\/code> — подробный отчёт по последним 50 сообщениям, включая гс и кружки (через Groq); ответом на сообщение — пересказ только его\n<code>/note текст<\/code> — заметка в карточке («не отвечать до пятницы»)\n<code>/note @юзер текст<\/code> — заметка любому человеку, даже не из этого чата\n<code>/find слово<\/code> — поиск по истории этого чата\n<code>/suggest<\/code> (или <code>/reply<\/code>) — 3 варианта ответа (AI), можно ответом на сообщение\n<code>/ask вопрос<\/code> (или <code>/ai<\/code>) — спросить AI по этой переписке"}, {"key": "c_guard", "label": "🛡 Защитные", "text": "<b>Защитные<\/b>\n\n<code>/mute<\/code> — замутить, всё, что он пишет, удаляется\n<code>/a_mute 17:00-18:00<\/code> — авто-мут, <code>/a_mute_off<\/code> — выключить\n<code>/tapping<\/code> — «печатает», <code>/tapping_off<\/code> — выключить\n<code>/voice<\/code> — «записывает гс», <code>/voice_off<\/code> — выключить\n<code>/video<\/code> — «записывает кружок», <code>/video_off<\/code> — выключить\n<code>/unmute<\/code> — снять мут\n<code>/card<\/code> — карточка человека (придёт сюда)\n<code>/save<\/code> — ответом на фото, видео, гс, кружок или одноразовое медиа: копия сюда\n<code>/export<\/code> — экспорт переписки с человеком в .txt\n<code>/wait 30м<\/code> или <code>/wait 2ч<\/code> — напомни, если не ответит\n<code>/wait_off<\/code> — отменить ожидание\n<code>/tpl имя<\/code> — отправить шаблон ответа ({name} = имя собеседника)"}], [{"key": "c_troll", "label": "🤡 Тролль", "text": "<b>Тролль<\/b>\n\n<code>/spam текст 5<\/code> — отправить сообщение несколько раз (до 100, пауза ~0.3 сек, раз в минуту)\n<code>/echo<\/code> — повторять сообщения собеседника от твоего имени; <code>/echo_off<\/code> — выключить\n<code>/cat<\/code> — прислать случайного котика с подписью «Держи котика!🐱»\n<code>/ghost текст<\/code> — сообщение мелькнет у собеседника и удалится (лимит 10/сутки). Нужно право удалять сообщения"}]]}, "bot": {"label": "🤖 Команды с ботом", "rows": [[{"key": "b_day", "label": "☀️ Повседневные", "text": "<b>Повседневные<\/b>\n\n<code>/cabinet<\/code> — личный кабинет с кнопками\n<code>/settings<\/code> — настройки (в т.ч. ежедневный дайджест)\n<code>/away<\/code> — автоответчик, <code>/awaytext<\/code> текст — текст ответа\n<code>/tr_en текст<\/code> — перевод на любой язык (<code>/tr_en<\/code>, <code>/tr_ru<\/code>, <code>/tr_de<\/code> и т.д.), <code>/langs<\/code> — языки\n<code>/circle<\/code> — видео в кружок: ответь <code>/circle<\/code> на видео или пришли видео с подписью <code>/circle<\/code>\n<code>/note @юзер или ID текст<\/code> — заметка в карточке человека\n<code>/remind 30м текст<\/code>, <code>/remind 18:00 текст<\/code> или <code>/remind 07.12.2026 18:00 текст<\/code> — напоминание (время по твоему часовому поясу)\n<code>/remind_week<\/code> — напоминания на несколько дней: первая строка дата, ниже строки «ЧЧ:ММ текст»\n<code>/remind_list<\/code> — активные напоминания\n<code>/remind_del ID<\/code> — удалить одно, <code>/remind_del<\/code> all — удалить все\n<code>/sum @юзер или ID<\/code> — сводка по последним 50 сообщениям с человеком, как в чате\n<code>/find слово<\/code> — поиск по всей истории; <code>/find @юзер слово<\/code> — только с этим человеком\n<code>/ask вопрос<\/code> (или <code>/ai<\/code>) — спросить AI; ответом на сообщение — с учётом него\n<code>/suggest<\/code> — пиши в чате с человеком (3 варианта ответа AI)\n<code>/digest<\/code> — сводка за сутки; авто: /settings → Ежедневный дайджест\n<code>/auto<\/code> — статус авто-режимов\n<code>/autosuggest on|off<\/code> — авто-подсказки, когда тебя нет в сети\n<code>/autonote on|off<\/code> — авто-заметки в карточку собеседника\n<code>/autotr on|off<\/code> — авто-перевод входящих на другой язык\n<code>/tpl<\/code> — шаблоны ответов; <code>/tpl add имя текст<\/code>, <code>/tpl del имя<\/code>\n<code>/wait_list<\/code> — кого жду ответа; <code>/wait_off<\/code> — сбросить все ожидания"}, {"key": "b_guard", "label": "🛡 Защитные", "text": "<b>Защитные<\/b>\n\n<code>/card @юзер или ID<\/code> — карточка\n<code>/mute @юзер или ID<\/code>, <code>/unmute<\/code>, <code>/mutes<\/code> — муты\n<code>/a_mute ID 17:00-18:00<\/code> — авто-мут, <code>/a_mute_off ID<\/code> — выключить\n<code>/tapping ID<\/code> — «печатает», <code>/tapping_off ID<\/code> — выключить\n<code>/voice ID<\/code> — «записывает гс», <code>/voice_off ID<\/code> — выключить\n<code>/video ID<\/code> — «записывает кружок», <code>/video_off ID<\/code> — выключить\n<code>/saved<\/code> — последние файлы"}], [{"key": "b_tech", "label": "🔧 Технические", "text": "<b>Технические<\/b>\n\n<code>/menu<\/code> — главное меню бота\n<code>/settings<\/code> — настройки\n<code>/status<\/code> — права\n<code>/clean<\/code> — очистка файлов и текста, <code>/clean<\/code> — во всех чатах\n<code>/tz +5<\/code> — часовой пояс относительно МСК\n<code>/lang<\/code> — язык / language\nВ <code>/settings<\/code> также: ежедневный дайджест, авто-подсказки, авто-заметки, авто-перевод\nВ <code>/settings<\/code>: фильтр коротких удалений, фильтр мелких правок, тихие часы 00–08, умные удаления"}, {"key": "b_sub", "label": "💎 Подписка", "text": "<b>Подписка<\/b>\n\n<code>/sub<\/code> — подписка и оплата (для себя, семейная или для друга)\n<code>/family<\/code> — семейная подписка: участники (для владельца 1+2)\n<code>/family_add ID<\/code> — добавить участника, если есть место\n<code>/family_del ID<\/code> — удалить участника\n<code>/promo КОД<\/code> — активировать промокод"}], [{"key": "b_media", "label": "🎵 Музыка и видео", "text": "<b>Музыка и видео<\/b>\n\n<code>/dl ссылка<\/code> — скачать видео или картинку. Или просто пришли ссылку.\n<code>/mp3 ссылка<\/code> — только звук\n<code>/search название автор<\/code> — найти музыку на YouTube и скачать как MP3\n<code>/create Название<\/code> — создать плейлист\n<code>/playlists<\/code> — мои плейлисты"}]]}, "adm": {"label": "🛠 Админ-команды", "rows": [[{"key": "a_subs", "label": "💎 Подписки", "text": "<b>Подписки<\/b>\n\n<code>/give ID 10<\/code> — выдать подписку на 10 дней (любое число дней)\n<code>/give ID forever<\/code> — выдать навсегда\n<code>/give_family ID ID ID ДНИ<\/code> — выдать семейную подписку (до 3 человек)\n<code>/give_family 111,222,333 forever<\/code> — навсегда\n<code>/revoke ID<\/code> — снять подписку\n<code>/subs<\/code> — подписчики и сумма оплат Stars"}, {"key": "a_promo", "label": "🎟 Промокоды", "text": "<b>Промокоды<\/b>\n\n<code>/promo_create<\/code> КОД ДНИ АКТИВАЦИИ (-1 = безлимит)\n<code>/promo_list<\/code> — список\n<code>/promo_info КОД<\/code> — кто активировал\n<code>/promo_del КОД<\/code> — удалить"}], [{"key": "a_access", "label": "🔓 Доступ", "text": "<b>Доступ<\/b>\n\n<code>/allow ID<\/code> — бесплатный доступ без подписки\n<code>/disallow ID<\/code> — убрать бесплатный доступ"}, {"key": "a_misc", "label": "🧰 Прочее", "text": "<b>Прочее<\/b>\n\n<code>/stats<\/code> — подключения, сообщения в базе, размер файлов\n<code>/admhelp<\/code> — эта справка"}], [{"key": "a_restrict", "label": "🚫 Ограничения", "text": "<b>Ограничения<\/b>\n\n<code>/block ID ПРИЧИНА<\/code> — заблокировать пользователя навсегда\n<code>/unblock ID<\/code> — снять блокировку\nВ карточке человека: кнопки «Блок» / «Вернуть»"}, {"key": "a_all", "label": "📣 Рассылка", "text": "<b>Рассылка<\/b>\n\n<code>/all текст<\/code> — отправить сообщение всем пользователям бота"}]]}}, "en": {"chat": {"label": "💬 Commands with a person", "rows": [[{"key": "c_day", "label": "☀️ Everyday", "text": "<b>Everyday<\/b>\n\n<code>/pin<\/code>, <code>/unpin<\/code> — as a reply to a message: pin and unpin\n<code>/circle<\/code> — as a reply to a video: make a video note right in the chat\n<code>/tr_en text<\/code> — I will translate and replace your message (en, ru, de, fr, es, ja or any other language)\n<code>/tr_ru as a reply to someone else's message<\/code> — I will send the translation here\n<code>/langs<\/code> — languages\n<code>/sum<\/code> — detailed report on the last 50 messages, including voice messages and circles (via Groq); as a reply to a message: a retelling of only that one\n<code>/note text<\/code> — note on the person's card («do not reply until Friday»)\n<code>/note @user text<\/code> — a note for any person, even not from this chat\n<code>/find word<\/code> — search this chat history\n<code>/suggest<\/code> (or <code>/reply<\/code>) — 3 AI reply options, can be a reply to a message\n<code>/ask question<\/code> (or <code>/ai<\/code>) — ask AI about this conversation"}, {"key": "c_guard", "label": "🛡 Protection", "text": "<b>Protection<\/b>\n\n<code>/mute<\/code> — mute: everything they write gets deleted\n<code>/a_mute 17:00-18:00<\/code> — auto-mute, <code>/a_mute_off<\/code> — turn off\n<code>/tapping<\/code> — shows «typing», <code>/tapping_off<\/code> — turn off\n<code>/voice<\/code> — shows «recording voice», <code>/voice_off<\/code> — turn off\n<code>/video<\/code> — shows «recording video», <code>/video_off<\/code> — turn off\n<code>/unmute<\/code> — unmute\n<code>/card<\/code> — the person's card (sent here)\n<code>/save<\/code> — as a reply to a photo, video, voice message, video note or view-once media: a copy here\n<code>/export<\/code> — export the chat history with the person to a .txt file\n<code>/wait 30m<\/code> or <code>/wait 2h<\/code> — remind me if they do not reply\n<code>/wait_off<\/code> — cancel the wait\n<code>/tpl name<\/code> — send a reply template ({name} = contact name)"}], [{"key": "c_troll", "label": "🤡 Troll", "text": "<b>Troll<\/b>\n\n<code>/spam text 5<\/code> — send a message several times (up to 100, ~0.3 sec apart, once a minute)\n<code>/echo<\/code> — repeat the person's messages as you, while on; <code>/echo_off<\/code> — turn it off\n<code>/cat<\/code> — send a random cat picture with the caption «Держи котика!🐱»\n<code>/ghost text<\/code> — message flashes for the contact and is deleted (limit 10/day). Needs delete permission"}]]}, "bot": {"label": "🤖 Commands with the bot", "rows": [[{"key": "b_day", "label": "☀️ Everyday", "text": "<b>Everyday<\/b>\n\n<code>/cabinet<\/code> — personal cabinet with buttons\n<code>/settings<\/code> — settings (including daily digest)\n<code>/away<\/code> — auto-reply, <code>/awaytext<\/code> text — reply text\n<code>/tr_en text<\/code> — translation to any language (<code>/tr_en<\/code>, <code>/tr_ru<\/code>, <code>/tr_de<\/code>, etc.), <code>/langs<\/code> — languages\n<code>/circle<\/code> — video to a video note: reply <code>/circle<\/code> to a video, or send a video with the caption <code>/circle<\/code>\n<code>/note @user or ID text<\/code> — note on the person's card\n<code>/remind 30m text<\/code>, <code>/remind 18:00 text<\/code>, or <code>/remind 07.12.2026 18:00 text<\/code> — reminder (your time zone)\n<code>/remind_week<\/code> — reminders for several days: the first line is the date, below it «HH:MM text» lines\n<code>/remind_list<\/code> — active reminders\n<code>/remind_del ID<\/code> — delete one, <code>/remind_del<\/code> all — delete all\n<code>/sum @user or ID<\/code> — summary of the last 50 messages with this person, same as in the chat\n<code>/find word<\/code> — search all history; <code>/find @user word<\/code> — only with this person\n<code>/ask question<\/code> (or <code>/ai<\/code>) — ask AI; as a reply to a message — with that context\n<code>/suggest<\/code> — type it in a chat with a person (3 AI reply options)\n<code>/digest<\/code> — last 24h summary; auto: /settings → Daily digest\n<code>/auto<\/code> — auto-modes status\n<code>/autosuggest on|off<\/code> — auto reply suggestions while you are away\n<code>/autonote on|off<\/code> — auto notes on the contact card\n<code>/autotr on|off<\/code> — auto-translate incoming messages in another language\n<code>/tpl<\/code> — reply templates; <code>/tpl add name text<\/code>, <code>/tpl del name<\/code>\n<code>/wait_list<\/code> — active reply waits; <code>/wait_off<\/code> — clear all waits"}, {"key": "b_guard", "label": "🛡 Protection", "text": "<b>Protection<\/b>\n\n<code>/card @user or ID<\/code> — card\n<code>/mute @user or ID<\/code>, <code>/unmute<\/code>, <code>/mutes<\/code> — mutes\n<code>/a_mute ID 17:00-18:00<\/code> — auto-mute, <code>/a_mute_off ID<\/code> — turn off\n<code>/tapping ID<\/code> — shows «typing», <code>/tapping_off ID<\/code> — turn off\n<code>/voice ID<\/code> — shows «recording voice», <code>/voice_off ID<\/code> — turn off\n<code>/video ID<\/code> — shows «recording video», <code>/video_off ID<\/code> — turn off\n<code>/saved<\/code> — recent files"}], [{"key": "b_tech", "label": "🔧 Technical", "text": "<b>Technical<\/b>\n\n<code>/menu<\/code> — main bot menu\n<code>/settings<\/code> — settings\n<code>/status<\/code> — permissions\n<code>/clean<\/code> — clean up files and text, <code>/clean<\/code> — in all chats\n<code>/tz +5<\/code> — time zone relative to MSK\n<code>/lang<\/code> — language\nIn <code>/settings<\/code> also: daily digest, auto-suggestions, auto-notes, auto-translate\nIn <code>/settings<\/code>: filter short deletions, filter minor edits, quiet hours 00–08, smart deletions"}, {"key": "b_sub", "label": "💎 Subscription", "text": "<b>Subscription<\/b>\n\n<code>/sub<\/code> — subscription and payment (for yourself, family, or a friend)\n<code>/family<\/code> — family subscription: members (for the owner of a 1+2 family)\n<code>/family_add ID<\/code> — add a member if there is a free spot\n<code>/family_del ID<\/code> — remove a member\n<code>/promo CODE<\/code> — activate a promo code"}], [{"key": "b_media", "label": "🎵 Music and video", "text": "<b>Music and video<\/b>\n\n<code>/dl link<\/code> — download a video or picture. Or just send the link.\n<code>/mp3 link<\/code> — audio only\n<code>/search title artist<\/code> — find music on YouTube and download it as MP3\n<code>/create Name<\/code> — create a playlist\n<code>/playlists<\/code> — my playlists"}]]}, "adm": {"label": "🛠 Admin commands", "rows": [[{"key": "a_subs", "label": "💎 Subscriptions", "text": "<b>Subscriptions<\/b>\n\n<code>/give ID 10<\/code> — grant a subscription for 10 days (any number of days)\n<code>/give ID forever<\/code> — grant forever\n<code>/give_family ID ID ID DAYS<\/code> — grant a family subscription (up to 3 people)\n<code>/give_family 111,222,333 forever<\/code> — forever\n<code>/revoke ID<\/code> — remove the subscription\n<code>/subs<\/code> — subscribers and Stars payment total"}, {"key": "a_promo", "label": "🎟 Promo codes", "text": "<b>Promo codes<\/b>\n\n<code>/promo_create<\/code> CODE DAYS ACTIVATIONS (-1 = unlimited)\n<code>/promo_list<\/code> — list\n<code>/promo_info CODE<\/code> — who activated it\n<code>/promo_del CODE<\/code> — delete"}], [{"key": "a_access", "label": "🔓 Access", "text": "<b>Access<\/b>\n\n<code>/allow ID<\/code> — free access without a subscription\n<code>/disallow ID<\/code> — remove free access"}, {"key": "a_misc", "label": "🧰 Other", "text": "<b>Other<\/b>\n\n<code>/stats<\/code> — connections, messages in the database, file size\n<code>/admhelp<\/code> — this help"}], [{"key": "a_restrict", "label": "🚫 Restrictions", "text": "<b>Restrictions<\/b>\n\n<code>/block ID REASON<\/code> — permanently block a user\n<code>/unblock ID<\/code> — remove the block\nOn a person's card: «Block» / «Restore» buttons"}, {"key": "a_all", "label": "📣 Broadcast", "text": "<b>Broadcast<\/b>\n\n<code>/all text<\/code> — send a message to all bot users"}]]}}};
 
   const T = {
     ru: {
       hiName: 'Привет', guest: 'Гость',
       promoTitle: 'Промокод', promoDesc: 'Введите код, чтобы получить подписку или бонус.', promoBtn: 'Активировать',
-      tariffs: 'Тарифы', reviews: 'Отзывы', reviewsAll: 'Все отзывы', reviewLeave: 'Оставить отзыв',
+      promoEmpty: 'Введите код.',
+      people: 'Люди', noPeople: 'Пока нет людей в списке.', card: 'Карта', mute: 'Мут', unmute: 'Снять мут',
+      muted: 'в муте', noUser: 'без юзернейма',
+      reviews: 'Отзывы', reviewsAll: 'Все отзывы', reviewLeave: 'Оставить отзыв',
       noReviews: 'Пока нет отзывов', anon: 'Аноним', avgLabel: 'средняя оценка',
       howto: 'Как подключить',
       step1: 'Зарегистрируйтесь или возьмите пробный период',
-      step2: 'Купите тариф в чате с ботом',
+      step2: 'Купите тариф во вкладке «Подписка»',
       step3: 'Бот начнёт сохранять и присылать сообщения',
       welcomeTitle: 'Добро пожаловать', welcomeDesc: 'Зарегистрируйтесь, чтобы начать. Аккаунт определяется по вашему Telegram, пароль не нужен.',
       register: 'Зарегистрироваться',
       activeTitle: 'Подписка активна', noSubTitle: 'Подписки пока нет',
       noSubDesc: 'Выберите тариф или возьмите пробный период.',
-      openPlans: 'Открыть тарифы', trial: 'Пробный период',
-      subTitle: 'Подписка', buy: 'Купить или продлить', payHow: 'Как оплатить',
-      payText: 'Тариф выбирается и оплачивается в чате с ботом. Кнопка выше откроет его.',
+      trial: 'Пробный период',
+      subTitle: 'Подписка',
+      forMe: 'Для себя', family: 'Семейная (вы + 2 человека)', gift: 'Купить другу',
+      giftDesc: 'Подарить подписку одному человеку или семейную на троих. Выбор и оплата идут в чате с ботом.',
+      buyOwn: 'Купить себе', buyFam: 'Купить семейную', buyGift: 'Купить другу',
+      payText: 'Оплата проходит в чате с ботом: кнопка откроет нужный раздел.',
+      days: 'дней', forever: 'Навсегда', unit: '⭐ / мес.',
       name: 'Имя', username: 'Юзернейм', uid: 'ID', regState: 'Регистрация', subState: 'Подписка',
       yes: 'Зарегистрирован', no: 'Не зарегистрирован',
       settings: 'Настройки', save: 'Сохранить',
-      blockChat: 'Действия с человеком', blockBot: 'Действия с ботом',
-      cmdHint: 'Команды, отмеченные как запускаемые, выполняются сразу. Остальные работают в чате: введите их в нужном чате.',
+      back: '← К списку команд',
       navHome: 'Главная', navSub: 'Подписка', navCmd: 'Команды', navProfile: 'Профиль',
       items: {
         del_notify: 'Показывать удалённые', edit_notify: 'Показывать изменённые',
         voice: 'Расшифровывать голосовые', save_media: 'Сохранять фото и медиа',
         digest: 'Ежедневный дайджест', quiet_night: 'Тихие часы (00–08)'
-      },
-      days: 'дней', forever: 'Навсегда', unit: '⭐ / мес.',
-      promoEmpty: 'Введите код.',
-      chatCmds: [
-        ['/mute', 'Замутить: всё, что он пишет, удаляется', 0],
-        ['/unmute', 'Снять мут', 0],
-        ['/card', 'Карточка человека', 0],
-        ['/note', 'Заметка в карточке', 0],
-        ['/sum', 'Отчёт по последним 50 сообщениям', 0],
-        ['/export', 'Экспорт переписки в .txt', 0],
-        ['/save', 'Копия фото, видео, гс (ответом)', 0],
-        ['/pin', 'Закрепить сообщение (ответом)', 0],
-        ['/unpin', 'Открепить сообщение (ответом)', 0],
-        ['/echo', 'Повторять его сообщения от вашего имени', 0],
-        ['/echo_off', 'Выключить повтор', 0],
-        ['/circle', 'Видео в кружок (ответом)', 0],
-        ['/tr_en', 'Перевод сообщения (ответом или текстом)', 0],
-        ['/spam', 'Отправить сообщение несколько раз', 0]
-      ],
-      botCmds: [
-        ['/cabinet', 'Личный кабинет', 1],
-        ['/people', 'Люди, с которыми вы общаетесь', 1],
-        ['/mutes', 'Список мутов', 1],
-        ['/away', 'Автоответчик', 1],
-        ['/saved', 'Последние файлы', 1],
-        ['/remind', 'Напоминание (в чате: /remind 30м текст)', 0],
-        ['/langs', 'Языки перевода', 1],
-        ['/settings', 'Настройки', 1],
-        ['/status', 'Права бота', 1],
-        ['/sub', 'Подписка и оплата', 1],
-        ['/promo', 'Промокод', 1],
-        ['/dl', 'Скачать видео по ссылке (в чате)', 0],
-        ['/search', 'Найти музыку на YouTube (в чате)', 0],
-        ['/playlists', 'Мои плейлисты', 1],
-        ['/clean', 'Очистка файлов и текста', 1],
-        ['/lang', 'Язык', 1],
-        ['/tz', 'Часовой пояс', 1]
-      ]
+      }
     },
     en: {
       hiName: 'Hi', guest: 'Guest',
       promoTitle: 'Promo code', promoDesc: 'Enter a code to get a subscription or a bonus.', promoBtn: 'Activate',
-      tariffs: 'Plans', reviews: 'Reviews', reviewsAll: 'All reviews', reviewLeave: 'Leave a review',
+      promoEmpty: 'Enter a code.',
+      people: 'People', noPeople: 'No people in the list yet.', card: 'Card', mute: 'Mute', unmute: 'Unmute',
+      muted: 'muted', noUser: 'no username',
+      reviews: 'Reviews', reviewsAll: 'All reviews', reviewLeave: 'Leave a review',
       noReviews: 'No reviews yet', anon: 'Anonymous', avgLabel: 'average rating',
       howto: 'How to start',
       step1: 'Register or start the free trial',
-      step2: 'Buy a plan in the chat with the bot',
+      step2: 'Buy a plan in the Subscription tab',
       step3: 'The bot starts saving and forwarding messages',
       welcomeTitle: 'Welcome', welcomeDesc: 'Register to start. Your account is detected from Telegram, no password needed.',
       register: 'Register',
       activeTitle: 'Subscription active', noSubTitle: 'No subscription yet',
       noSubDesc: 'Choose a plan or start the free trial.',
-      openPlans: 'Open plans', trial: 'Free trial',
-      subTitle: 'Subscription', buy: 'Buy or renew', payHow: 'How to pay',
-      payText: 'The plan is chosen and paid for in the chat with the bot. The button above opens it.',
+      trial: 'Free trial',
+      subTitle: 'Subscription',
+      forMe: 'For me', family: 'Family (you + 2 people)', gift: 'Gift to a friend',
+      giftDesc: 'Gift a subscription to one person or a family plan for three. The choice and payment happen in the chat with the bot.',
+      buyOwn: 'Buy for me', buyFam: 'Buy family plan', buyGift: 'Buy as a gift',
+      payText: 'Payment happens in the chat with the bot: the button opens the right section.',
+      days: 'days', forever: 'Lifetime', unit: '⭐ / mo.',
       name: 'Name', username: 'Username', uid: 'ID', regState: 'Registration', subState: 'Subscription',
       yes: 'Registered', no: 'Not registered',
       settings: 'Settings', save: 'Save',
-      blockChat: 'Actions with a person', blockBot: 'Bot actions',
-      cmdHint: 'Commands marked as runnable run right away. The others work in a chat: type them in the right chat.',
+      back: '← To the command list',
       navHome: 'Home', navSub: 'Plan', navCmd: 'Commands', navProfile: 'Profile',
       items: {
         del_notify: 'Show deleted messages', edit_notify: 'Show edited messages',
         voice: 'Transcribe voice messages', save_media: 'Save photos and media',
         digest: 'Daily digest', quiet_night: 'Quiet hours (00–08)'
-      },
-      days: 'days', forever: 'Lifetime', unit: '⭐ / mo.',
-      promoEmpty: 'Enter a code.',
-      chatCmds: [
-        ['/mute', 'Mute: everything they write is deleted', 0],
-        ['/unmute', 'Unmute', 0],
-        ['/card', 'Person card', 0],
-        ['/note', 'Note in the card', 0],
-        ['/sum', 'Report on the last 50 messages', 0],
-        ['/export', 'Export the chat to .txt', 0],
-        ['/save', 'Copy of photo, video, voice (as a reply)', 0],
-        ['/pin', 'Pin a message (as a reply)', 0],
-        ['/unpin', 'Unpin a message (as a reply)', 0],
-        ['/echo', 'Repeat their messages as you', 0],
-        ['/echo_off', 'Turn echo off', 0],
-        ['/circle', 'Video to a circle (as a reply)', 0],
-        ['/tr_en', 'Translate a message (as a reply or text)', 0],
-        ['/spam', 'Send a message several times', 0]
-      ],
-      botCmds: [
-        ['/cabinet', 'Personal cabinet', 1],
-        ['/people', 'People you talk to', 1],
-        ['/mutes', 'List of mutes', 1],
-        ['/away', 'Auto-reply', 1],
-        ['/saved', 'Recent files', 1],
-        ['/remind', 'Reminder (in chat: /remind 30m text)', 0],
-        ['/langs', 'Translation languages', 1],
-        ['/settings', 'Settings', 1],
-        ['/status', 'Bot permissions', 1],
-        ['/sub', 'Subscription and payment', 1],
-        ['/promo', 'Promo code', 1],
-        ['/dl', 'Download video from a link (in chat)', 0],
-        ['/search', 'Find music on YouTube (in chat)', 0],
-        ['/playlists', 'My playlists', 1],
-        ['/clean', 'Clean files and text', 1],
-        ['/lang', 'Language', 1],
-        ['/tz', 'Time zone', 1]
-      ]
+      }
     }
   };
   const L = T[lang];
@@ -359,8 +339,12 @@
       alert(lang === 'en' ? 'Open this page from the bot button.' : 'Откройте страницу кнопкой из бота.');
     }
   }
-  const runCmd = text => send({ action: 'cmd', text: text });
   const runCb = data => send({ action: 'cb', data: data });
+  const runCmd = text => send({ action: 'cmd', text: text });
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
 
   // Подписи
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -368,11 +352,24 @@
     if (typeof v === 'string') el.textContent = v;
   });
 
+  // Аватар: фото из Telegram, если оно есть, иначе первая буква
+  function setAvatar(el, photo, name) {
+    el.innerHTML = '';
+    if (photo) {
+      const img = document.createElement('img');
+      img.src = photo;
+      img.onerror = () => { el.textContent = (name || 'T').charAt(0).toUpperCase(); };
+      el.append(img);
+    } else {
+      el.textContent = (name || 'T').charAt(0).toUpperCase();
+    }
+  }
+
   // Шапка и профиль
   const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || L.guest;
   document.getElementById('hi').textContent = L.hiName + ', ' + (user.first_name || L.guest);
   document.getElementById('who').textContent = user.username ? '@' + user.username : '';
-  document.getElementById('avatar').textContent = (user.first_name || 'T').charAt(0).toUpperCase();
+  setAvatar(document.getElementById('avatar'), user.photo, user.first_name);
   document.getElementById('pName').textContent = fullName;
   document.getElementById('pUser').textContent = user.username ? '@' + user.username : '—';
   document.getElementById('pId').textContent = user.id || '—';
@@ -388,9 +385,9 @@
     document.getElementById('regBtn').onclick = () => send({ action: 'register' });
   } else if (active) {
     hero.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc"></div>' +
-      '<button class="btn ghost" id="subBtn">' + L.openPlans + '</button>';
+      '<button class="btn ghost" id="subBtn">' + L.subTitle + '</button>';
     hero.querySelector('.desc').textContent = subStatus;
-    document.getElementById('subBtn').onclick = () => send({ action: 'sub' });
+    document.getElementById('subBtn').onclick = () => document.querySelector('[data-tab="tab-sub"]').click();
   } else {
     hero.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc +
       '</div><button class="btn" id="trialBtn">' + L.trial + '</button>';
@@ -404,26 +401,43 @@
     runCmd('/promo ' + code);
   };
 
-  // Тарифы (цены берутся из бота)
-  const plansBox = document.getElementById('plans');
-  [['10 ' + L.days, prices.d10], ['30 ' + L.days, prices.d30], [L.forever, prices.life]].forEach(([label, price]) => {
-    if (!price) return;
-    const d = document.createElement('div');
-    d.className = 'plan';
-    d.innerHTML = '<div class="name">' + label + '</div><div class="price">⭐ ' + price +
-      '</div><div class="unit">' + L.unit + '</div>';
-    d.onclick = () => send({ action: 'sub' });
-    plansBox.append(d);
+  // Люди: карточки с кнопками, как у человека в боте
+  const peopleBox = document.getElementById('people');
+  if (!PEOPLE.length) {
+    peopleBox.innerHTML = '<div class="muted">' + L.noPeople + '</div>';
+  }
+  PEOPLE.forEach(([uid, name, uname, muted]) => {
+    const card = document.createElement('div');
+    card.className = 'person';
+    const av = document.createElement('div');
+    av.className = 'avatar';
+    av.style.width = '40px';
+    av.style.height = '40px';
+    av.style.fontSize = '16px';
+    av.textContent = (name || '?').charAt(0).toUpperCase();
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = '<div class="pname">' + escapeHtml(name || '—') +
+      (muted ? '<span class="badge">' + L.muted + '</span>' : '') + '</div>' +
+      '<div class="psub">' + (uname ? '@' + escapeHtml(uname) : L.noUser) + ' · ID ' + uid + '</div>' +
+      '<div class="btns">' +
+      '<button class="btn small ghost" data-act="card">' + L.card + '</button>' +
+      '<button class="btn small ' + (muted ? 'ghost' : 'danger') + '" data-act="mute">' +
+      (muted ? L.unmute : L.mute) + '</button></div>';
+    info.querySelector('[data-act="card"]').onclick = () => runCb('card:' + uid);
+    info.querySelector('[data-act="mute"]').onclick = () => runCb((muted ? 'unm:' : 'mute:') + uid);
+    card.append(av, info);
+    peopleBox.append(card);
   });
 
   // Отзывы
   const rv = document.getElementById('reviews');
-  if (!reviews.n) {
-    rv.innerHTML = '<div class="desc">' + L.noReviews + '</div>';
+  if (!REV.n) {
+    rv.innerHTML = '<div class="muted">' + L.noReviews + '</div>';
   } else {
-    let html = '<div class="rev-head"><div class="rev-avg">★ ' + reviews.avg +
+    let html = '<div class="rev-head"><div class="rev-avg">★ ' + REV.avg +
       ' <small>' + L.avgLabel + '</small></div></div>';
-    (reviews.items || []).forEach(([name, rating, comment]) => {
+    (REV.items || []).forEach(([name, rating, comment]) => {
       const who = name ? escapeHtml(name) : L.anon;
       html += '<div class="rev-item"><div class="who2">' + who + ' · ★ ' + rating + '</div>' +
         (comment ? '<div class="c">' + escapeHtml(comment) + '</div>' : '') + '</div>';
@@ -431,40 +445,74 @@
     rv.innerHTML = html;
   }
   rv.insertAdjacentHTML('beforeend',
-    '<div style="display:flex;gap:8px;margin-top:10px">' +
-    '<button class="btn small ghost" id="revAll" style="flex:1">' + L.reviewsAll + '</button>' +
-    '<button class="btn small" id="revLeave" style="flex:1">' + L.reviewLeave + '</button></div>');
+    '<div class="btns"><button class="btn small ghost" id="revAll">' + L.reviewsAll + '</button>' +
+    '<button class="btn small" id="revLeave">' + L.reviewLeave + '</button></div>');
   document.getElementById('revAll').onclick = () => runCb('rev:home');
   document.getElementById('revLeave').onclick = () => runCb('rev:home');
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
-  // Кнопка на вкладке «Подписка»
-  document.getElementById('buyBtn').onclick = () => send({ action: 'sub' });
-
-  // Команды: два блока, как в справке бота
-  let block = 'chat';
-  function renderCmds() {
-    const list = document.getElementById('cmdList');
-    list.innerHTML = '';
-    const items = block === 'chat' ? L.chatCmds : L.botCmds;
-    items.forEach(([c, d]) => {
-      const row = document.createElement('div');
-      row.className = 'cmd-item';
-      row.innerHTML = '<div class="cmd">' + c + '</div><div class="cmd-desc">' + d + '</div>';
-      list.append(row);
+  // Вкладка «Подписка»: тарифы для себя, семейные и подарок
+  function planCards(box, prices, keys) {
+    box.innerHTML = '';
+    const list = [
+      ['10 ' + L.days, prices[keys[0]]],
+      ['30 ' + L.days, prices[keys[1]]],
+      [L.forever, prices[keys[2]]]
+    ];
+    list.forEach(([label, price]) => {
+      if (!price) return;
+      const d = document.createElement('div');
+      d.className = 'plan';
+      d.innerHTML = '<div class="name">' + label + '</div><div class="price">⭐ ' + price +
+        '</div><div class="unit">' + L.unit + '</div>';
+      box.append(d);
     });
   }
-  document.querySelectorAll('#cmdSeg button').forEach(btn => {
-    btn.onclick = () => {
-      block = btn.dataset.block;
-      document.querySelectorAll('#cmdSeg button').forEach(b => b.classList.toggle('active', b === btn));
-      renderCmds();
-    };
+  planCards(document.getElementById('planOwn'), PL, ['d10', 'd30', 'life']);
+  planCards(document.getElementById('planFam'), FAM, ['fd10', 'fd30', 'flife']);
+
+  document.getElementById('buyBtn').onclick = () => runCb('sub:buyself');
+  document.getElementById('buyOwnBtn').onclick = () => runCb('sub:buyself');
+  document.getElementById('buyFamBtn').onclick = () => runCb('sub:selffam');
+  document.getElementById('giftBtn').onclick = () => runCb('sub:giftmenu');
+
+  // Команды: блоки и разделы из справки бота
+  const blocks = CMDS[lang] || {};
+  const seg = document.getElementById('cmdSeg');
+  const body = document.getElementById('cmdBody');
+  let curBlock = null;
+
+  function showBlock(key) {
+    curBlock = key;
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+    const b = blocks[key];
+    body.innerHTML = '<div class="title s">' + escapeHtml(b.label) + '</div><div class="cats"></div>';
+    const cats = body.querySelector('.cats');
+    b.rows.forEach(row => row.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.textContent = cat.label;
+      if (row.length === 1) btn.className = 'wide';
+      btn.onclick = () => showCat(cat);
+      cats.append(btn);
+    }));
+  }
+
+  function showCat(cat) {
+    body.innerHTML = '<button class="btn small ghost" id="backCat">' + L.back + '</button>' +
+      '<div class="cmdtext" style="margin-top:12px">' + cat.text + '</div>';
+    document.getElementById('backCat').onclick = () => showBlock(curBlock);
+    body.scrollIntoView({ block: 'start' });
+  }
+
+  Object.keys(blocks).forEach((key, i) => {
+    if (key === 'adm' && !IS_ADMIN) return;
+    const btn = document.createElement('button');
+    btn.dataset.key = key;
+    btn.textContent = blocks[key].label;
+    btn.onclick = () => showBlock(key);
+    seg.append(btn);
+    if (i === 0) showBlock(key);
   });
-  renderCmds();
+  if (!curBlock && Object.keys(blocks)[0]) showBlock(Object.keys(blocks)[0]);
 
   // Настройки (переключатели)
   const box = document.getElementById('settings');
