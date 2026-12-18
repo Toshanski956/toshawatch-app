@@ -280,6 +280,7 @@
   const reg = q.get('reg') === '1';
   const active = q.get('act') === '1';
   const subStatus = q.get('sst') || '';
+  const BOT = q.get('bot') || '';
   const quietFrom = Math.min(23, Math.max(0, parseInt(q.get('qf') || '0', 10) || 0));
   const quietTo = Math.min(23, Math.max(0, parseInt(q.get('qt') || '8', 10) || 0));
 
@@ -419,6 +420,12 @@
   }
   const runCb = data => send({ action: 'cb', data: data });
   const runCmd = text => send({ action: 'cmd', text: text });
+  // Регистрация и пробный период: открываем чат с ботом по ссылке /start (без sendData)
+  function openBot(arg, fallbackAction) {
+    if (!BOT) { send({ action: fallbackAction }); return; }
+    const link = 'https://t.me/' + BOT + '?start=' + arg;
+    try { tg.openTelegramLink(link); } catch (e) { window.open(link, '_blank'); }
+  }
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -460,7 +467,7 @@
   if (!reg) {
     hero.innerHTML = '<div class="title">' + L.welcomeTitle + '</div><div class="desc">' + L.welcomeDesc +
       '</div><button class="btn" id="regBtn">' + L.register + '</button>';
-    document.getElementById('regBtn').onclick = () => send({ action: 'register' });
+    document.getElementById('regBtn').onclick = () => openBot('reg', 'register');
   } else if (active) {
     hero.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc"></div>' +
       '<button class="btn ghost" id="subBtn">' + L.subTitle + '</button>';
@@ -469,7 +476,7 @@
   } else {
     hero.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc +
       '</div><button class="btn" id="trialBtn">' + L.trial + '</button>';
-    document.getElementById('trialBtn').onclick = () => send({ action: 'start' });
+    document.getElementById('trialBtn').onclick = () => openBot('trial', 'start');
   }
 
   // Промокод
@@ -500,7 +507,7 @@
     document.body.prepend(snowCanvas);
     snowResize();
     window.addEventListener('resize', snowResize);
-    snowFlakes = Array.from({ length: 70 }, () => newFlake(true));
+    snowFlakes = Array.from({ length: 210 }, () => newFlake(true));
     const ctx = snowCanvas.getContext('2d');
     const frame = () => {
       const W = innerWidth, H = innerHeight;
