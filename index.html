@@ -322,6 +322,27 @@
     .bottom button span {font-size:8px}
   }
 
+  /* Stable bottom navigation: fixed geometry, no jumping on selection/tap */
+  .bottom {
+    grid-template-columns:repeat(5,minmax(0,1fr)) !important;
+    grid-auto-flow:row !important;
+    grid-auto-rows:auto !important;
+    align-items:center;
+    min-height:76px;
+    box-sizing:border-box;
+  }
+  .bottom button {
+    height:62px;
+    min-height:62px;
+    margin:0;
+    transform:none !important;
+    transition:color .18s ease,background-color .18s ease !important;
+  }
+  .bottom button svg,
+  .bottom button.active svg,
+  .bottom button:active svg { transform:none !important; }
+  .bottom button.active::before { top:3px; width:42px; height:42px; }
+
 </style>
 </head>
 <body>
@@ -818,7 +839,14 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
   // Шапка и профиль
   const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || L.guest;
   document.getElementById('hi').innerHTML = '<span class="greet">' + L.hiName + ',</span>' + escapeHtml(user.first_name || L.guest);
-  document.getElementById('today').textContent = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  function updateTodayClock() {
+    const now = new Date();
+    const dateText = now.toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    const timeText = now.toLocaleTimeString(lang === 'en' ? 'en-GB' : 'ru-RU', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+    document.getElementById('today').textContent = dateText + ' · ' + timeText;
+  }
+  updateTodayClock();
+  setInterval(updateTodayClock, 1000);
   document.getElementById('who').textContent = user.username ? '@' + user.username : '';
   setAvatar(document.getElementById('avatar'), user.photo, user.first_name);
   document.getElementById('pName').textContent = fullName;
@@ -933,7 +961,7 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
       const selectedLang = document.getElementById('rgLang').value;
       const tz = parseInt(document.getElementById('rgTz').value, 10);
       if (apiToken) { try { await apiCall('/api/register', {lang:selectedLang, tz}); await refreshAppState(); cardView.classList.remove('open'); return; } catch(e) { alert(lang === 'en' ? 'Could not save registration.' : 'Не удалось сохранить регистрацию.'); return; } }
-      if (IN_TG) { send({ action: 'register', lang:selectedLang, tz }); return; }
+      // Open the official bot chat with a registration deep link. The bot must handle /start reg.
       openBot('reg', null);
     };
   }
