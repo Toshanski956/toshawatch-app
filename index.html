@@ -9,14 +9,14 @@
   :root {
     --bg: #000; --panel: #0d0d0f; --text: #f4f4f5; --muted: #8b8b93;
     --red: #ff2d3b; --red-dark: #b10f1c; --line: rgba(255,255,255,.08);
-    --r: 14px;
+    --r: 18px;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; padding-bottom: 104px; color: var(--text);
     font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
     background:
-      radial-gradient(120% 60% at 50% -12%, rgba(255,45,59,.34), transparent 60%),
+      radial-gradient(120% 55% at 50% -14%, rgba(255,45,59,.42), transparent 62%),
       url('bg.jpg') center / cover fixed no-repeat,
       var(--bg);
     -webkit-tap-highlight-color: transparent;
@@ -34,8 +34,10 @@
     box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 36px rgba(0,0,0,.6);
   }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 18px 6px; }
-  .hi { font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+  .hi { font-size: 32px; font-weight: 800; letter-spacing: -.8px; line-height: 1.05; }
+  .today { color: var(--muted); font-size: 14px; padding: 0 18px 10px; text-transform: capitalize; }
   .hi b { color: var(--red); }
+  .greet { display: block; color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: -.2px; }
   .who { font-size: 13px; color: var(--muted); margin-top: 3px; }
   .avatar {
     width: 46px; height: 46px; border-radius: 50%; flex: none; overflow: hidden;
@@ -48,9 +50,9 @@
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .tab { display: none; padding: 10px 16px 18px; }
   .tab.active { display: block; }
-  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; margin: 22px 6px 10px; font-weight: 700; color: var(--muted); }
+  h3 { font-size: 18px; text-transform: none; letter-spacing: -.2px; margin: 24px 6px 12px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
 
-  .card { position: relative; border-radius: 22px; padding: 18px; margin-bottom: 12px; overflow: hidden; }
+  .card { position: relative; border-radius: 26px; padding: 20px; margin-bottom: 14px; overflow: hidden; }
   .card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
     background: linear-gradient(115deg, rgba(255,255,255,.06), transparent 40%);
@@ -59,19 +61,25 @@
     background: radial-gradient(110% 90% at 50% -10%, rgba(255,45,59,.55), transparent 62%), #0b0b0d;
     border-color: rgba(255,45,59,.25); padding: 22px 18px 20px;
   }
-  .hero::before {               /* красное свечение, как дуга на референсе */
-    content: ""; position: absolute; left: 50%; top: -90px; width: 260px; height: 260px;
+  .hero::before {               /* светящаяся дуга сверху, как на референсе */
+    content: ""; position: absolute; left: 50%; top: -120px; width: 340px; height: 340px;
     transform: translateX(-50%); border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, rgba(255,45,59,.55), transparent 65%); filter: blur(6px);
+    background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(255,45,59,.9) 62%, rgba(255,45,59,.25) 70%, transparent 76%);
+    filter: blur(3px);
   }
   .hero > * { position: relative; }
+  .orb {
+    position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #ffb0b5 0%, #ff3b47 22%, #8a0a14 55%, #0b0b0d 72%);
+    box-shadow: 0 0 60px rgba(255,45,59,.6), inset -10px -14px 30px rgba(0,0,0,.6);
+  }
   .title { font-size: 21px; font-weight: 800; margin-bottom: 6px; letter-spacing: -.2px; }
   .title.s { font-size: 17px; }
   .desc { font-size: 14px; color: #c9c9cf; margin-bottom: 12px; line-height: 1.4; }
   .muted { color: var(--muted); font-size: 14px; }
 
   .btn {
-    width: 100%; border: 0; border-radius: var(--r); padding: 14px; font-size: 16px; font-weight: 700;
+    width: 100%; border: 0; border-radius: var(--r); padding: 16px; font-size: 16px; font-weight: 700;
     background: linear-gradient(180deg, #ff4753, var(--red-dark)); color: #fff; cursor: pointer; margin-top: 8px;
     box-shadow: 0 10px 26px rgba(255,45,59,.35), inset 0 1px 0 rgba(255,255,255,.25);
     position: relative; overflow: hidden;
@@ -81,6 +89,12 @@
   .btn.ghost { background: rgba(255,255,255,.06); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
   .btn.danger { background: rgba(255,45,59,.12); color: #ff6b74; box-shadow: inset 0 0 0 1px rgba(255,45,59,.45); }
   .btn.small { width: auto; padding: 10px 14px; font-size: 14px; margin-top: 0; }
+  .check {
+    width: 38px; height: 38px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
+    background: linear-gradient(180deg, #ff4753, var(--red-dark)); color: #fff; font-size: 18px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(255,45,59,.45);
+  }
+  .outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .btns .btn { flex: 1; }
   input.text {
@@ -170,7 +184,7 @@
 
   /* нижняя панель: плавающая, чёрная, активная вкладка красная */
   .bottom {
-    position: fixed; left: 14px; right: 14px; bottom: 12px; border-radius: 26px;
+    position: fixed; left: 18px; right: 18px; bottom: 14px; border-radius: 32px;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px;
     background: rgba(12,12,14,.82);
   }
@@ -181,8 +195,14 @@
     transition: background-color .3s ease, color .3s ease;
   }
   .bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; transition: transform .3s cubic-bezier(.34,1.56,.64,1), stroke .25s ease; }
-  .bottom button.active { color: #fff; background: rgba(255,45,59,.16); }
-  .bottom button.active svg { stroke: var(--red); transform: translateY(-1px) scale(1.1); }
+  .bottom button.active { color: #fff; background: transparent; }
+  .bottom button.active::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(180deg, #ff4753, var(--red-dark)); box-shadow: 0 8px 20px rgba(255,45,59,.5); z-index: -1;
+  }
+  .bottom button { z-index: 0; }
+  .bottom button span { position: relative; }
+  .bottom button.active svg { stroke: #fff; transform: translateY(-2px) scale(1.05); }
   .bottom button:active svg { transform: scale(.9); }
 
   /* анимации */
@@ -209,10 +229,11 @@
   </div>
   <div class="avatar" id="avatar"></div>
 </header>
+<div class="today" id="today"></div>
 
 <!-- Главная -->
 <section class="tab active" id="tab-home">
-  <div class="card hero" id="hero"></div>
+  <div class="card hero" id="hero"><div class="orb"></div></div>
 
   <div class="card">
     <div class="row" style="border:0; padding:0">
@@ -480,7 +501,9 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
   const runCb = data => send({ action: 'cb', data: data });
   const runCmd = text => send({ action: 'cmd', text: text });
   // Регистрация и пробный период: открываем чат с ботом по ссылке /start (без sendData)
-  function openBot(arg) {
+  const IN_TG = !!(tg.initData || (tg.platform && tg.platform !== 'unknown'));
+  function openBot(arg, action) {
+    if (IN_TG && action) { send({ action: action }); return; }
     const link = 'https://t.me/' + BOT + '?start=' + arg;
     try { if (tg.openTelegramLink) { tg.openTelegramLink(link); return; } } catch (e) {}
     window.open(link, '_blank');
@@ -511,7 +534,8 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
 
   // Шапка и профиль
   const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || L.guest;
-  document.getElementById('hi').textContent = L.hiName + ', ' + (user.first_name || L.guest);
+  document.getElementById('hi').innerHTML = '<span class="greet">' + L.hiName + ',</span>' + escapeHtml(user.first_name || L.guest);
+  document.getElementById('today').textContent = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
   document.getElementById('who').textContent = user.username ? '@' + user.username : '';
   setAvatar(document.getElementById('avatar'), user.photo, user.first_name);
   document.getElementById('pName').textContent = fullName;
@@ -526,7 +550,7 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
   if (!reg) {
     hero.innerHTML = '<div class="title">' + L.welcomeTitle + '</div><div class="desc">' + L.welcomeDesc +
       '</div><button class="btn" id="regBtn">' + L.register + '</button>';
-    document.getElementById('regBtn').onclick = () => openBot('reg');
+    document.getElementById('regBtn').onclick = () => openBot('reg', 'register');
   } else if (active) {
     hero.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc"></div>' +
       '<button class="btn ghost" id="subBtn">' + L.subTitle + '</button>';
@@ -535,7 +559,7 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
   } else {
     hero.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc +
       '</div><button class="btn" id="trialBtn">' + L.trial + '</button>';
-    document.getElementById('trialBtn').onclick = () => openBot('trial');
+    document.getElementById('trialBtn').onclick = () => openBot('trial', 'start');
   }
 
   // Промокод
@@ -608,7 +632,7 @@ const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеко�
     if (!reg) {
       openSheet(sheetTop(L.reviewLeave) + '<div class="card muted">' + L.needReg + '</div>' +
         '<button class="btn" id="regFromSheet">' + L.register + '</button>');
-      document.getElementById('regFromSheet').onclick = () => openBot('reg');
+      document.getElementById('regFromSheet').onclick = () => openBot('reg', 'register');
       return;
     }
     if (REV.mine) {
