@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ToshaWatch</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>window.TOSHA_API_BASE = ''; // Set this to your public HTTPS API origin, e.g. https://api.example.com</script>
+<style>
+  :root {
+    --bg: #08090c; --panel: #111319; --text: #f4f4f5; --muted: #9699a4;
+    --red: #ff654f; --red-dark: #bd302b; --line: rgba(255,255,255,.08);
+    --r: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding-bottom: 104px; color: var(--text);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(120% 55% at 50% -14%, rgba(255,101,79,.30), transparent 62%),
+      url('bg.jpg') center / cover fixed no-repeat,
+      var(--bg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .top, .tab { position: relative; z-index: 1; }
+  .bottom { z-index: 2; }
+
+  /* стеклянные панели */
+  .card, .plan, .bottom, .sheet {
+    background: linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.02));
+    border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 36px rgba(0,0,0,.6);
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 18px 6px; }
+  .hi { font-size: 32px; font-weight: 800; letter-spacing: -.8px; line-height: 1.05; }
+  .today { color: var(--muted); font-size: 14px; padding: 0 18px 10px; text-transform: capitalize; }
+  .hi b { color: var(--red); }
+  .greet { display: block; color: var(--muted); font-size: 20px; font-weight: 600; letter-spacing: -.2px; }
+  .who { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex: none; overflow: hidden;
+    background: radial-gradient(circle at 30% 25%, #ff5a64, var(--red-dark));
+    box-shadow: 0 0 0 2px rgba(255,45,59,.35), 0 6px 18px rgba(255,45,59,.35);
+    display: grid; place-items: center; font-weight: 800; font-size: 18px;
+  }
+  .avatar.sm { width: 42px; height: 42px; font-size: 16px; box-shadow: none; }
+  .avatar.lg { width: 84px; height: 84px; font-size: 34px; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .tab { display: none; padding: 10px 16px 18px; }
+  .tab.active { display: block; }
+  h3 { font-size: 18px; text-transform: none; letter-spacing: -.2px; margin: 24px 6px 12px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+
+  .card { position: relative; border-radius: 26px; padding: 20px; margin-bottom: 14px; overflow: hidden; }
+  .card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.06), transparent 40%);
+  }
+  .hero {
+    background: radial-gradient(110% 90% at 50% -10%, rgba(255,101,79,.30), transparent 62%), #0b0b0d;
+    border-color: rgba(255,45,59,.25); padding: 22px 18px 20px;
+  }
+  .hero::before {               /* светящаяся дуга сверху, как на референсе */
+    content: ""; position: absolute; left: 50%; top: -120px; width: 340px; height: 340px;
+    transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(255,101,79,.72) 62%, rgba(255,45,59,.25) 70%, transparent 76%);
+    filter: blur(3px);
+  }
+  .hero > * { position: relative; }
+  .orb {
+    position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #ffb0b5 0%, #ff3b47 22%, #8a0a14 55%, #0b0b0d 72%);
+    box-shadow: 0 0 60px rgba(255,45,59,.6), inset -10px -14px 30px rgba(0,0,0,.6);
+  }
+  .title { font-size: 21px; font-weight: 800; margin-bottom: 6px; letter-spacing: -.2px; }
+  .title.s { font-size: 17px; }
+  .desc { font-size: 14px; color: #c9c9cf; margin-bottom: 12px; line-height: 1.4; }
+  .muted { color: var(--muted); font-size: 14px; }
+
+  .btn {
+    width: 100%; border: 0; border-radius: var(--r); padding: 16px; font-size: 16px; font-weight: 700;
+    background: linear-gradient(180deg, #ff4753, var(--red-dark)); color: #fff; cursor: pointer; margin-top: 8px;
+    box-shadow: 0 10px 26px rgba(255,45,59,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    position: relative; overflow: hidden;
+    transition: transform .15s cubic-bezier(.2,.8,.2,1), opacity .2s, background-color .25s, box-shadow .25s;
+  }
+  .btn:active { transform: scale(.96); opacity: .9; }
+  .btn.ghost { background: rgba(255,255,255,.06); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .btn.danger { background: rgba(255,45,59,.12); color: #ff6b74; box-shadow: inset 0 0 0 1px rgba(255,45,59,.45); }
+  .btn.small { width: auto; padding: 10px 14px; font-size: 14px; margin-top: 0; }
+  .check {
+    width: 38px; height: 38px; border-radius: 50%; border: 0; flex: none; cursor: pointer;
+    background: linear-gradient(180deg, #ff4753, var(--red-dark)); color: #fff; font-size: 18px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(255,45,59,.45);
+  }
+  .outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btns .btn { flex: 1; }
+  input.text {
+    width: 100%; padding: 14px; border-radius: var(--r); border: 1px solid var(--line);
+    background: rgba(255,255,255,.04); color: var(--text); font-size: 16px; text-transform: uppercase;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  input.text:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,45,59,.2); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .plan { border-radius: 18px; padding: 16px 10px; text-align: center; transition: transform .2s; }
+  .plan:active { transform: scale(.97); }
+  .plan .name { font-size: 12px; color: var(--muted); }
+  .plan .price { font-size: 22px; font-weight: 800; margin: 6px 0 2px; color: #fff; }
+  .plan .unit { font-size: 11px; color: var(--muted); }
+
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; gap: 12px;
+  }
+  .row:last-child { border-bottom: 0; }
+  .label { color: var(--muted); }
+  .step { display: flex; gap: 12px; align-items: center; padding: 10px 0; font-size: 15px; }
+  .n {
+    width: 34px; height: 34px; border-radius: 11px; background: rgba(255,45,59,.14); color: var(--red);
+    display: grid; place-items: center; font-weight: 800; flex: none;
+  }
+  .rev-avg { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .rev-avg small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .rev-item { padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .rev-item .who2 { font-weight: 700; }
+  .rev-item .c { color: #c9c9cf; margin-top: 4px; }
+
+  /* карточки людей в «Чатах» */
+  .pc-head { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .pc-title { flex: 1; min-width: 0; }
+  .pname { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .psub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .tag { font-size: 11px; color: #fff; background: var(--red); border-radius: 8px; padding: 3px 8px; flex: none; font-weight: 700; }
+  .pc-rows { margin-top: 10px; }
+  .pc-rows .row { padding: 9px 0; font-size: 14px; }
+  .pc-rows .row span:last-child { text-align: right; }
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 6px 0; }
+  .more { font-size: 12px; color: var(--red); margin-top: 10px; font-weight: 700; }
+
+  /* полная карточка человека (поверх экрана) */
+  .sheet {
+    position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 18px 16px 40px;
+    background: #000; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+    transform: translateY(100%); transition: transform .38s cubic-bezier(.2,.8,.2,1);
+  }
+  .sheet.open { transform: none; }
+  .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .sheet-top .btn { width: auto; margin: 0; padding: 9px 14px; font-size: 14px; }
+  .sheet-head { text-align: center; margin: 6px 0 16px; }
+  .sheet-head .pname { font-size: 22px; white-space: normal; }
+
+  .cmd-row { display: block; text-align: left; padding: 15px 16px; margin-top: 8px; }
+  .cmd-card { margin-bottom: 10px; }
+  .cmd-code { font-family: ui-monospace, Menlo, monospace; color: var(--red); font-size: 16px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+  .cmd-desc { font-size: 14px; color: #d6d6db; margin-top: 4px; line-height: 1.45; }
+  .stars { display: flex; justify-content: space-between; gap: 6px; }
+  .stars button {
+    flex: 1; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 12px;
+    color: #55555c; font-size: 26px; padding: 6px 0; cursor: pointer; transition: transform .15s, color .2s, background-color .2s;
+  }
+  .stars button.on { color: var(--red); background: rgba(255,45,59,.14); border-color: rgba(255,45,59,.4); }
+  .stars button:active { transform: scale(.92); }
+  textarea.text { font-family: inherit; }
+  /* переключатели и выбор времени */
+  .switch { position: relative; width: 50px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: rgba(255,255,255,.12); border-radius: 30px; transition: background-color .25s ease; }
+  .switch span::before {
+    content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%;
+    transition: transform .32s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+  .switch:active span::before { width: 28px; }
+  .switch input:checked + span { background: var(--red); box-shadow: 0 0 14px rgba(255,45,59,.5); }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .switch input:checked:active + span::before { transform: translateX(16px); }
+  .sel {
+    background: rgba(255,255,255,.05); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; font-size: 15px;
+  }
+
+  /* нижняя панель: плавающая, чёрная, активная вкладка красная */
+  .bottom {
+    position: fixed; left: 18px; right: 18px; bottom: 14px; border-radius: 32px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px;
+    background: rgba(12,12,14,.82);
+  }
+  .bottom button {
+    background: none; border: 0; color: var(--muted); display: flex; flex-direction: column;
+    align-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 7px 0; border-radius: 20px;
+    position: relative; overflow: hidden;
+    transition: background-color .3s ease, color .3s ease;
+  }
+  .bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; transition: transform .3s cubic-bezier(.34,1.56,.64,1), stroke .25s ease; }
+  .bottom button.active { color: #fff; background: transparent; }
+  .bottom button.active::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(180deg, #ff4753, var(--red-dark)); box-shadow: 0 8px 20px rgba(255,45,59,.5); z-index: -1;
+  }
+  .bottom button { z-index: 0; }
+  .bottom button span { position: relative; }
+  .bottom button.active svg { stroke: #fff; transform: translateY(-2px) scale(1.05); }
+  .bottom button:active svg { transform: scale(.9); }
+
+  /* анимации */
+  .tab.active { animation: tabIn .38s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+  .tab.active .card { animation: cardIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .ripple {
+    position: absolute; border-radius: 50%; background: rgba(255,255,255,.35);
+    transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none;
+  }
+  @keyframes ripple { to { transform: scale(2.4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* Premium glass redesign: preserve the black / red palette and add warm amber highlights. */
+  :root { --red:#ff6a32; --red-dark:#c92e27; --line:rgba(255,255,255,.11); --r:20px; }
+  body { background: radial-gradient(100% 42% at 50% -8%,rgba(255,104,50,.28),transparent 72%), radial-gradient(75% 35% at 100% 45%,rgba(180,28,36,.12),transparent 70%), #050506; letter-spacing:-.01em; }
+  .top { padding:calc(22px + env(safe-area-inset-top)) 20px 10px; }
+  .hi { font-size:clamp(28px,7vw,36px); letter-spacing:-1.1px; }
+  .greet { color:#b8a8a2; font-size:16px; }
+  .card,.plan { background:linear-gradient(145deg,rgba(35,27,27,.88),rgba(12,12,15,.88)); border-color:rgba(255,125,72,.13); box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 48px rgba(0,0,0,.42); }
+  .card { border-radius:24px; padding:20px; }
+  .hero { background:radial-gradient(95% 100% at 100% 0%,rgba(255,100,45,.28),transparent 62%),linear-gradient(145deg,#241311,#0c0b0d 68%); border-color:rgba(255,112,54,.34); }
+  .orb { background:radial-gradient(circle at 35% 30%,#ffd1a0 0%,#ff7b32 20%,#b51c25 53%,#0b0b0d 74%); box-shadow:0 0 72px rgba(255,95,42,.35),inset -10px -14px 30px rgba(0,0,0,.6); }
+  .btn { background:linear-gradient(135deg,#ff8a3d,#e43d32 78%); box-shadow:0 12px 30px rgba(232,65,43,.24),inset 0 1px 0 rgba(255,255,255,.28); border-radius:17px; }
+  .btn.ghost { background:rgba(255,255,255,.055); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
+  .bottom { bottom:calc(12px + env(safe-area-inset-bottom)); left:12px; right:12px; border-radius:26px; padding:7px; background:rgba(15,13,15,.88); border-color:rgba(255,255,255,.12); }
+  .bottom button { font-size:10px; min-width:0; }
+  .bottom button svg { width:21px;height:21px; }
+  .bottom button.active::before { width:42px;height:42px;background:linear-gradient(145deg,#ff8b42,#d52d30); }
+  input.text,.sel,textarea.text { border-radius:15px; background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.12); }
+  .avatar { box-shadow:0 0 0 2px rgba(255,112,54,.3),0 8px 24px rgba(255,83,39,.2); }
+  .tab { padding-left:16px;padding-right:16px; }
+  h3 { margin-top:26px; }
+  .library-list { display:grid;gap:9px;margin-top:12px; }
+  #tab-music .hero{background:radial-gradient(100% 120% at 90% 0%,rgba(255,101,79,.38),transparent 60%),linear-gradient(145deg,#191a21,#0c0d12);}
+  #tab-music audio{filter: saturate(.8);}
+  #tab-music .library-item{background:rgba(255,255,255,.045);border-radius:18px;}
+  .library-item { border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px; }
+  .library-item .lib-main { min-width:0;flex:1; }
+  .library-item .lib-title { font-weight:750;overflow-wrap:anywhere; }
+  .library-item .lib-sub { color:var(--muted);font-size:12px;margin-top:3px; }
+  .library-item button { width:auto;margin:0;padding:9px 11px;font-size:12px; }
+  .login-widget { margin-top:12px; }
+  @media(max-width:360px) { .bottom {left:6px;right:6px}.bottom button{font-size:9px}.bottom button svg{width:19px;height:19px} }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <div class="hi" id="hi"></div>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="avatar" id="avatar"></div>
+</header>
+<div class="today" id="today"></div>
+
+<!-- Главная -->
+<section class="tab active" id="tab-home">
+  <div class="card hero" id="hero"><div class="orb"></div></div>
+
+  <div class="card">
+    <div class="row" style="border:0; padding:0">
+      <div>
+        <div class="title s" data-i18n="winterTitle"></div>
+        <div class="desc" style="margin:4px 0 0" data-i18n="winterDesc"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="winter"><span></span></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="title s" data-i18n="promoTitle"></div>
+    <div class="desc" data-i18n="promoDesc"></div>
+    <input class="text" id="promoCode" maxlength="40" autocomplete="off">
+    <button class="btn" id="promoBtn" data-i18n="promoBtn"></button>
+  </div>
+
+  <h3 data-i18n="reviews"></h3>
+  <div class="card" id="reviews"></div>
+
+  <h3 data-i18n="howto"></h3>
+  <div class="card">
+    <div class="step"><div class="n">1</div><div data-i18n="step1"></div></div>
+    <div class="step"><div class="n">2</div><div data-i18n="step2"></div></div>
+    <div class="step"><div class="n">3</div><div data-i18n="step3"></div></div>
+  </div>
+</section>
+
+<!-- Подписка -->
+<section class="tab" id="tab-sub">
+  <div class="card hero">
+    <div class="title" data-i18n="subTitle"></div>
+    <div class="desc" id="subStatus"></div>
+    <button class="btn" id="buyBtn" data-i18n="buyOwn"></button>
+  </div>
+
+  <h3 data-i18n="forMe"></h3>
+  <div class="grid" id="planOwn"></div>
+  <button class="btn ghost" id="buyOwnBtn" data-i18n="buyOwn"></button>
+
+  <h3 data-i18n="family"></h3>
+  <div class="grid" id="planFam"></div>
+  <button class="btn ghost" id="buyFamBtn" data-i18n="buyFam"></button>
+
+  <h3 data-i18n="gift"></h3>
+  <div class="card">
+    <div class="desc" data-i18n="giftDesc"></div>
+    <button class="btn ghost" id="giftBtn" data-i18n="buyGift"></button>
+  </div>
+  <div class="hint" data-i18n="payText"></div>
+
+  <div class="card">
+    <div class="title s" data-i18n="securePay"></div><div class="desc" data-i18n="securePayDesc"></div>
+    <label class="label" for="payMode" data-i18n="paymentMode"></label>
+    <select class="sel" id="payMode" style="width:100%;margin:8px 0 12px">
+      <option value="self" data-i18n="modeSelf"></option><option value="family" data-i18n="modeFamily"></option>
+      <option value="friend" data-i18n="modeFriend"></option><option value="gfamily" data-i18n="modeGiftFamily"></option>
+    </select>
+    <label class="label" for="payTargets" data-i18n="recipientIds"></label>
+    <input class="text" id="payTargets" placeholder="123456789, 987654321" style="margin:8px 0 4px;text-transform:none">
+    <div class="muted" data-i18n="recipientHint"></div>
+    <div class="btns" style="margin-top:12px"><button class="btn small" data-pay-plan="d10" data-i18n="plan10"></button><button class="btn small" data-pay-plan="d30" data-i18n="plan30"></button><button class="btn small" data-pay-plan="life" data-i18n="planLife"></button></div>
+    <div class="btns"><button class="btn small ghost" data-ton-plan="d10" data-i18n="plan10Ton"></button><button class="btn small ghost" data-ton-plan="d30" data-i18n="plan30Ton"></button><button class="btn small ghost" data-ton-plan="life" data-i18n="planLifeTon"></button></div>
+    <div class="muted" id="tonTelegramNote" data-i18n="tonTelegramNote" hidden></div>
+    <div class="muted" id="tonPaymentInfo" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- Чаты: карточки людей -->
+<section class="tab" id="tab-chats">
+  <div class="hint" style="margin:0 4px 10px" data-i18n="chatsHint"></div>
+  <div id="chats"></div>
+</section>
+
+<!-- Music studio -->
+<section class="tab" id="tab-music">
+  <div class="card hero" style="min-height:180px">
+    <div class="title" data-i18n="musicHero"></div>
+    <div class="desc" data-i18n="musicHeroDesc"></div>
+    <div class="muted" id="playerStatus" data-i18n="chooseTrack"></div>
+  </div>
+  <div class="card">
+    <div class="title s" data-i18n="nowPlaying"></div>
+    <div id="nowTitle" class="title" data-i18n="nothingPlaying"></div>
+    <div id="nowArtist" class="muted" data-i18n="chooseTrack"></div>
+    <audio id="musicAudio" controls preload="none" style="width:100%;margin-top:16px;accent-color:var(--red)"></audio>
+    <div class="btns"><button class="btn small ghost" id="prevTrack" data-i18n="previous"></button><button class="btn small ghost" id="nextTrack" data-i18n="next"></button><button class="btn small ghost" id="shuffleTrack" data-i18n="shuffle"></button></div>
+  </div>
+  <div class="card">
+    <div class="title s" data-i18n="discover"></div>
+    <div class="row" style="border:0;gap:8px"><input class="text" id="musicQuery" data-i18n-placeholder="searchPlaceholder" placeholder="Artist, track or mood" style="text-transform:none"><button class="btn small" id="musicSearch" data-i18n="search"></button></div>
+    <div id="musicResults" class="library-list"></div>
+  </div>
+  <div class="card">
+    <div class="title s" data-i18n="collection"></div>
+    <div class="muted" data-i18n="collectionHint"></div>
+    <div class="row" style="border:0;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <select class="sel" id="musicUploadPlaylist" style="flex:1;min-width:130px"></select>
+      <input class="text" id="musicUploadFile" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" style="flex:1;min-width:150px;text-transform:none">
+      <button class="btn small" id="musicUploadBtn" data-i18n="uploadTrack"></button>
+    </div>
+    <div class="muted" data-i18n="uploadHint"></div>
+    <div id="musicCollection" class="library-list"></div>
+  </div>
+</section>
+
+<!-- Плейлисты и напоминания -->
+<section class="tab" id="tab-library">
+  <h3 data-i18n="libraryTitle"></h3>
+  <div class="card">
+    <div class="title s" data-i18n="playlistsTitle"></div>
+    <div class="row" style="border:0;gap:8px">
+      <input class="text" id="newPlaylist" maxlength="60" style="text-transform:none" placeholder="Playlist name">
+      <button class="btn small" id="createPlaylist" data-i18n="create"></button>
+    </div>
+    <div id="playlistList" class="library-list"></div>
+  </div>
+  <h3 data-i18n="remindersTitle"></h3>
+  <div class="card">
+    <label class="label" for="reminderText" data-i18n="reminderText"></label>
+    <input class="text" id="reminderText" maxlength="500" style="text-transform:none;margin:8px 0 12px" placeholder="What should I remind you about?">
+    <label class="label" for="reminderWhen" data-i18n="reminderWhen"></label>
+    <input class="text" id="reminderWhen" type="datetime-local" style="margin:8px 0 12px;text-transform:none">
+    <button class="btn" id="createReminder" data-i18n="addReminder"></button>
+    <div id="reminderList" class="library-list"></div>
+  </div>
+  <div class="hint" data-i18n="librarySyncHint"></div>
+</section>
+
+
+
+<!-- Полная карточка человека (поверх экрана) -->
+<div class="sheet" id="cardView"></div>
+
+<!-- Профиль -->
+<section class="tab" id="tab-profile">
+  <div class="card">
+    <div class="row"><span class="label" data-i18n="name"></span><span id="pName"></span></div>
+    <div class="row"><span class="label" data-i18n="username"></span><span id="pUser"></span></div>
+    <div class="row"><span class="label" data-i18n="uid"></span><span id="pId"></span></div>
+    <div class="row"><span class="label" data-i18n="regState"></span><span id="pReg"></span></div>
+    <div class="row"><span class="label" data-i18n="subState"></span><span id="pSub"></span></div>
+  </div>
+  <h3 data-i18n="settings"></h3>
+  <div class="card" id="settings"></div>
+  <h3 data-i18n="quietTitle"></h3>
+  <div class="card">
+    <div class="row"><span data-i18n="quietFrom"></span><select class="sel" id="qf"></select></div>
+    <div class="row"><span data-i18n="quietTo"></span><select class="sel" id="qt"></select></div>
+  </div>
+  <button class="btn" id="saveBtn" data-i18n="save"></button>
+  <button class="btn ghost" id="cmdsBtn" data-i18n="cmdsBtn"></button>
+  <button class="btn danger" id="logoutBtn">Sign out of ToshaWatch</button>
+</section>
+
+<nav class="bottom">
+  <button data-tab="tab-home" class="active">
+    <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span data-i18n="navHome"></span>
+  </button>
+  <button data-tab="tab-sub">
+    <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+    <span data-i18n="navSub"></span>
+  </button>
+  <button data-tab="tab-profile">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
+    <span data-i18n="navProfile"></span>
+  </button>
+  <button data-tab="tab-music">
+    <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Zm12-2a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z"/></svg>
+    <span data-i18n="musicNav"></span>
+  </button>
+  <button data-tab="tab-chats">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
+    <span data-i18n="navChats"></span>
+  </button>
+  <button data-tab="tab-library">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h8"/></svg>
+    <span data-i18n="navLibrary"></span>
+  </button>
+</nav>
+
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  // Данные, которые бот передаёт в адресе страницы
+  const q = new URLSearchParams(location.search);
+  const lang = q.get('lang') === 'en' ? 'en' : (q.has('lang') ? 'ru' : (/^en/i.test(navigator.language || '') ? 'en' : 'ru'));
+  const reg = q.get('reg') === '1';
+  const active = q.get('act') === '1';
+  const subStatus = q.get('sst') || '';
+  const BOT = 'ToshanskiWatch_bot'; // fixed trusted bot username; never trust a URL override
+  const quietFrom = Math.min(23, Math.max(0, parseInt(q.get('qf') || '0', 10) || 0));
+  const quietTo = Math.min(23, Math.max(0, parseInt(q.get('qt') || '8', 10) || 0));
+
+  // Лёгкая вибрация в Telegram при нажатии (если поддерживается)
+  const haptic = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.btn, .bottom button');
+    if (!b) return;
+    haptic();
+    const r = document.createElement('span');
+    const rect = b.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.className = 'ripple';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    b.append(r);
+    setTimeout(() => r.remove(), 600);
+  });
+
+  // Параметр d: base64url(JSON) с ценами, людьми и отзывами
+  function decodeD(s) {
+    if (!s) return {};
+    try {
+      let b = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return {}; }
+  }
+  const D = decodeD(q.get('d'));
+  const PL = D.pl && typeof D.pl === 'object' && !Array.isArray(D.pl) ? D.pl : {};
+  const FAM = D.fam && typeof D.fam === 'object' && !Array.isArray(D.fam) ? D.fam : {};
+  const rawReviews = D.reviews && typeof D.reviews === 'object' ? D.reviews : {};
+  const REV = { avg: Number.isFinite(Number(rawReviews.avg)) ? Math.max(0, Math.min(5, Number(rawReviews.avg))) : 0,
+    n: Number.isFinite(Number(rawReviews.n)) ? Math.max(0, Math.floor(Number(rawReviews.n))) : 0,
+    items: Array.isArray(rawReviews.items) ? rawReviews.items.slice(0, 100).map(x => [String(x?.[0] || '').slice(0,80), Math.max(1,Math.min(5,Number(x?.[1])||1)), String(x?.[2] || '').slice(0,500)]) : [] };
+  const IS_ADMIN = D.adm === 1;
+  // URL data is only a display hint. Normalize IDs and escape all user-facing text.
+  let CHATS = (Array.isArray(D.people) ? D.people : []).filter(Array.isArray).map(p => ({
+    uid: Number.isSafeInteger(Number(p[0])) ? Number(p[0]) : 0, name: String(p[1] || '').slice(0,80),
+    uname: String(p[2] || '').slice(0,64), muted: !!p[3], blocked: !!p[4],
+    msgs: Math.max(0, Number(p[5]) || 0), seen: String(p[6] || '').slice(0,40),
+    regY: String(p[7] || '').slice(0,12), note: String(p[8] || '').slice(0,500)
+  })).filter(p => p.uid > 0);
+
+  // Имя и ID: из Telegram, а если их нет, то из адреса (их передаёт бот)
+  const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+  const user = {
+    first_name: tgUser.first_name || (IN_TG ? q.get('name') : '') || '',
+    last_name: tgUser.last_name || '',
+    username: tgUser.username || (IN_TG ? q.get('uname') : '') || '',
+    id: tgUser.id || '',
+    photo: tgUser.photo_url || ''
+  };
+
+const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеком", "subs": [{"label": "☀️ Повседневные", "cmds": [{"cmd": "/pin, /unpin", "desc": "ответом на сообщение: закрепить и открепить"}, {"cmd": "/circle", "desc": "ответом на видео: сделать кружок прямо в чате"}, {"cmd": "/tr_en текст", "desc": "переведу и заменю твоё сообщение (en, ru, de, fr, es, ja и любой другой язык)"}, {"cmd": "/tr_ru ответом на чужое сообщение", "desc": "пришлю перевод сюда"}, {"cmd": "/langs", "desc": "языки"}, {"cmd": "/sum", "desc": "подробный отчёт по последним 50 сообщениям, включая гс и кружки (через Groq); ответом на сообщение — пересказ только его"}, {"cmd": "/note текст", "desc": "заметка в карточке («не отвечать до пятницы»)"}, {"cmd": "/note @юзер текст", "desc": "заметка любому человеку, даже не из этого чата"}, {"cmd": "/find слово", "desc": "поиск по истории этого чата"}, {"cmd": "/suggest (или /reply)", "desc": "3 варианта ответа (AI), можно ответом на сообщение"}, {"cmd": "/ask вопрос (или /ai)", "desc": "спросить AI по этой переписке"}]}, {"label": "🛡 Защитные", "cmds": [{"cmd": "/mute", "desc": "замутить, всё, что он пишет, удаляется"}, {"cmd": "/a_mute 17:00-18:00", "desc": "авто-мут, /a_mute_off — выключить"}, {"cmd": "/tapping", "desc": "«печатает», /tapping_off — выключить"}, {"cmd": "/voice", "desc": "«записывает гс», /voice_off — выключить"}, {"cmd": "/video", "desc": "«записывает кружок», /video_off — выключить"}, {"cmd": "/unmute", "desc": "снять мут"}, {"cmd": "/card", "desc": "карточка человека (придёт сюда)"}, {"cmd": "/save", "desc": "ответом на фото, видео, гс, кружок или одноразовое медиа: копия сюда"}, {"cmd": "/export", "desc": "экспорт переписки с человеком в .txt"}, {"cmd": "/wait 30м или /wait 2ч", "desc": "напомни, если не ответит"}, {"cmd": "/wait_off", "desc": "отменить ожидание"}, {"cmd": "/tpl имя", "desc": "отправить шаблон ответа ({name} = имя собеседника)"}]}, {"label": "🤡 Тролль", "cmds": [{"cmd": "/spam текст 5", "desc": "отправить сообщение несколько раз (до 100, пауза ~0.3 сек, раз в минуту)"}, {"cmd": "/echo", "desc": "повторять сообщения собеседника от твоего имени; /echo_off — выключить"}, {"cmd": "/cat", "desc": "прислать случайного котика с подписью «Держи котика!🐱»"}, {"cmd": "/ghost текст", "desc": "сообщение появится на несколько секунд и удалится (лимит 10/сутки). Нужно право Telegram Business удалять сообщения, отправленные ботом"}]}]}, "bot": {"label": "🤖 Команды с ботом", "subs": [{"label": "☀️ Повседневные", "cmds": [{"cmd": "/cabinet", "desc": "личный кабинет с кнопками"}, {"cmd": "/settings", "desc": "настройки (в т.ч. ежедневный дайджест)"}, {"cmd": "/away", "desc": "автоответчик, /awaytext текст — текст ответа"}, {"cmd": "/tr_en текст", "desc": "перевод на любой язык (/tr_en, /tr_ru, /tr_de и т.д.), /langs — языки"}, {"cmd": "/circle", "desc": "видео в кружок: ответь /circle на видео или пришли видео с подписью /circle"}, {"cmd": "/note @юзер или ID текст", "desc": "заметка в карточке человека"}, {"cmd": "/remind 30м текст, /remind 18:00 текст или /remind 07.12.2026 18:00 текст", "desc": "напоминание (время по твоему часовому поясу)"}, {"cmd": "/remind_week", "desc": "напоминания на несколько дней: первая строка дата, ниже строки «ЧЧ:ММ текст»"}, {"cmd": "/remind_list", "desc": "активные напоминания"}, {"cmd": "/remind_del ID", "desc": "удалить одно, /remind_del all — удалить все"}, {"cmd": "/sum @юзер или ID", "desc": "сводка по последним 50 сообщениям с человеком, как в чате"}, {"cmd": "/find слово", "desc": "поиск по всей истории; /find @юзер слово — только с этим человеком"}, {"cmd": "/ask вопрос (или /ai)", "desc": "спросить AI; ответом на сообщение — с учётом него"}, {"cmd": "/suggest", "desc": "пиши в чате с человеком (3 варианта ответа AI)"}, {"cmd": "/digest", "desc": "сводка за сутки; авто: /settings → Ежедневный дайджест"}, {"cmd": "/auto", "desc": "статус авто-режимов"}, {"cmd": "/autosuggest on|off", "desc": "авто-подсказки, когда тебя нет в сети"}, {"cmd": "/autonote on|off", "desc": "авто-заметки в карточку собеседника"}, {"cmd": "/autotr on|off", "desc": "авто-перевод входящих на другой язык"}, {"cmd": "/tpl", "desc": "шаблоны ответов; /tpl add имя текст, /tpl del имя"}, {"cmd": "/wait_list", "desc": "кого жду ответа; /wait_off — сбросить все ожидания"}]}, {"label": "🛡 Защитные", "cmds": [{"cmd": "/card @юзер или ID", "desc": "карточка"}, {"cmd": "/mute @юзер или ID, /unmute, /mutes", "desc": "муты"}, {"cmd": "/a_mute ID 17:00-18:00", "desc": "авто-мут, /a_mute_off ID — выключить"}, {"cmd": "/tapping ID", "desc": "«печатает», /tapping_off ID — выключить"}, {"cmd": "/voice ID", "desc": "«записывает гс», /voice_off ID — выключить"}, {"cmd": "/video ID", "desc": "«записывает кружок», /video_off ID — выключить"}, {"cmd": "/saved", "desc": "последние файлы"}]}, {"label": "🔧 Технические", "cmds": [{"cmd": "/menu", "desc": "главное меню бота"}, {"cmd": "/settings", "desc": "настройки"}, {"cmd": "/status", "desc": "права"}, {"cmd": "/clean", "desc": "очистка файлов и текста, /clean — во всех чатах"}, {"cmd": "/tz +5", "desc": "часовой пояс относительно МСК"}, {"cmd": "/lang", "desc": "язык / language"}, {"cmd": "", "desc": "В /settings также: ежедневный дайджест, авто-подсказки, авто-заметки, авто-перевод"}, {"cmd": "", "desc": "В /settings: фильтр коротких удалений, фильтр мелких правок, тихие часы 00–08, умные удаления"}]}, {"label": "💎 Подписка", "cmds": [{"cmd": "/sub", "desc": "подписка и оплата (для себя, семейная или для друга)"}, {"cmd": "/family", "desc": "семейная подписка: участники (для владельца 1+2)"}, {"cmd": "/family_add ID", "desc": "добавить участника, если есть место"}, {"cmd": "/family_del ID", "desc": "удалить участника"}, {"cmd": "/promo КОД", "desc": "активировать промокод"}]}, {"label": "🎵 Музыка и видео", "cmds": [{"cmd": "/dl ссылка", "desc": "скачать видео или картинку. Или просто пришли ссылку."}, {"cmd": "/mp3 ссылка", "desc": "только звук"}, {"cmd": "/search название автор", "desc": "найти музыку на YouTube и скачать как MP3"}, {"cmd": "/create Название", "desc": "создать плейлист"}, {"cmd": "/playlists", "desc": "мои плейлисты"}]}]}, "adm": {"label": "🛠 Админ-команды", "subs": [{"label": "💎 Подписки", "cmds": [{"cmd": "/give ID 10", "desc": "выдать подписку на 10 дней (любое число дней)"}, {"cmd": "/give ID forever", "desc": "выдать навсегда"}, {"cmd": "/give_family ID ID ID ДНИ", "desc": "выдать семейную подписку (до 3 человек)"}, {"cmd": "/give_family 111,222,333 forever", "desc": "навсегда"}, {"cmd": "/revoke ID", "desc": "снять подписку"}, {"cmd": "/subs", "desc": "подписчики и сумма оплат Stars"}]}, {"label": "🎟 Промокоды", "cmds": [{"cmd": "", "desc": "/promo_create КОД ДНИ АКТИВАЦИИ (-1 = безлимит)"}, {"cmd": "/promo_list", "desc": "список"}, {"cmd": "/promo_info КОД", "desc": "кто активировал"}, {"cmd": "/promo_del КОД", "desc": "удалить"}]}, {"label": "🔓 Доступ", "cmds": [{"cmd": "/allow ID", "desc": "бесплатный доступ без подписки"}, {"cmd": "/disallow ID", "desc": "убрать бесплатный доступ"}]}, {"label": "🧰 Прочее", "cmds": [{"cmd": "/stats", "desc": "подключения, сообщения в базе, размер файлов"}, {"cmd": "/admhelp", "desc": "эта справка"}]}, {"label": "🚫 Ограничения", "cmds": [{"cmd": "/block ID ПРИЧИНА", "desc": "заблокировать пользователя навсегда"}, {"cmd": "/unblock ID", "desc": "снять блокировку"}, {"cmd": "", "desc": "В карточке человека: кнопки «Блок» / «Вернуть»"}]}, {"label": "📣 Рассылка", "cmds": [{"cmd": "/all текст", "desc": "отправить сообщение всем пользователям бота"}]}]}}, "en": {"chat": {"label": "💬 Commands with a person", "subs": [{"label": "☀️ Everyday", "cmds": [{"cmd": "/pin, /unpin", "desc": "as a reply to a message: pin and unpin"}, {"cmd": "/circle", "desc": "as a reply to a video: make a video note right in the chat"}, {"cmd": "/tr_en text", "desc": "I will translate and replace your message (en, ru, de, fr, es, ja or any other language)"}, {"cmd": "/tr_ru as a reply to someone else's message", "desc": "I will send the translation here"}, {"cmd": "/langs", "desc": "languages"}, {"cmd": "/sum", "desc": "detailed report on the last 50 messages, including voice messages and circles (via Groq); as a reply to a message: a retelling of only that one"}, {"cmd": "/note text", "desc": "note on the person's card («do not reply until Friday»)"}, {"cmd": "/note @user text", "desc": "a note for any person, even not from this chat"}, {"cmd": "/find word", "desc": "search this chat history"}, {"cmd": "/suggest (or /reply)", "desc": "3 AI reply options, can be a reply to a message"}, {"cmd": "/ask question (or /ai)", "desc": "ask AI about this conversation"}]}, {"label": "🛡 Protection", "cmds": [{"cmd": "/mute", "desc": "mute: everything they write gets deleted"}, {"cmd": "/a_mute 17:00-18:00", "desc": "auto-mute, /a_mute_off — turn off"}, {"cmd": "/tapping", "desc": "shows «typing», /tapping_off — turn off"}, {"cmd": "/voice", "desc": "shows «recording voice», /voice_off — turn off"}, {"cmd": "/video", "desc": "shows «recording video», /video_off — turn off"}, {"cmd": "/unmute", "desc": "unmute"}, {"cmd": "/card", "desc": "the person's card (sent here)"}, {"cmd": "/save", "desc": "as a reply to a photo, video, voice message, video note or view-once media: a copy here"}, {"cmd": "/export", "desc": "export the chat history with the person to a .txt file"}, {"cmd": "/wait 30m or /wait 2h", "desc": "remind me if they do not reply"}, {"cmd": "/wait_off", "desc": "cancel the wait"}, {"cmd": "/tpl name", "desc": "send a reply template ({name} = contact name)"}]}, {"label": "🤡 Troll", "cmds": [{"cmd": "/spam text 5", "desc": "send a message several times (up to 100, ~0.3 sec apart, once a minute)"}, {"cmd": "/echo", "desc": "repeat the person's messages as you, while on; /echo_off — turn it off"}, {"cmd": "/cat", "desc": "send a random cat picture with the caption «Держи котика!🐱»"}, {"cmd": "/ghost text", "desc": "message appears briefly and is deleted (limit 10/day). Requires the Telegram Business right to delete messages sent by the bot"}]}]}, "bot": {"label": "🤖 Commands with the bot", "subs": [{"label": "☀️ Everyday", "cmds": [{"cmd": "/cabinet", "desc": "personal cabinet with buttons"}, {"cmd": "/settings", "desc": "settings (including daily digest)"}, {"cmd": "/away", "desc": "auto-reply, /awaytext text — reply text"}, {"cmd": "/tr_en text", "desc": "translation to any language (/tr_en, /tr_ru, /tr_de, etc.), /langs — languages"}, {"cmd": "/circle", "desc": "video to a video note: reply /circle to a video, or send a video with the caption /circle"}, {"cmd": "/note @user or ID text", "desc": "note on the person's card"}, {"cmd": "/remind 30m text, /remind 18:00 text, or /remind 07.12.2026 18:00 text", "desc": "reminder (your time zone)"}, {"cmd": "/remind_week", "desc": "reminders for several days: the first line is the date, below it «HH:MM text» lines"}, {"cmd": "/remind_list", "desc": "active reminders"}, {"cmd": "/remind_del ID", "desc": "delete one, /remind_del all — delete all"}, {"cmd": "/sum @user or ID", "desc": "summary of the last 50 messages with this person, same as in the chat"}, {"cmd": "/find word", "desc": "search all history; /find @user word — only with this person"}, {"cmd": "/ask question (or /ai)", "desc": "ask AI; as a reply to a message — with that context"}, {"cmd": "/suggest", "desc": "type it in a chat with a person (3 AI reply options)"}, {"cmd": "/digest", "desc": "last 24h summary; auto: /settings → Daily digest"}, {"cmd": "/auto", "desc": "auto-modes status"}, {"cmd": "/autosuggest on|off", "desc": "auto reply suggestions while you are away"}, {"cmd": "/autonote on|off", "desc": "auto notes on the contact card"}, {"cmd": "/autotr on|off", "desc": "auto-translate incoming messages in another language"}, {"cmd": "/tpl", "desc": "reply templates; /tpl add name text, /tpl del name"}, {"cmd": "/wait_list", "desc": "active reply waits; /wait_off — clear all waits"}]}, {"label": "🛡 Protection", "cmds": [{"cmd": "/card @user or ID", "desc": "card"}, {"cmd": "/mute @user or ID, /unmute, /mutes", "desc": "mutes"}, {"cmd": "/a_mute ID 17:00-18:00", "desc": "auto-mute, /a_mute_off ID — turn off"}, {"cmd": "/tapping ID", "desc": "shows «typing», /tapping_off ID — turn off"}, {"cmd": "/voice ID", "desc": "shows «recording voice», /voice_off ID — turn off"}, {"cmd": "/video ID", "desc": "shows «recording video», /video_off ID — turn off"}, {"cmd": "/saved", "desc": "recent files"}]}, {"label": "🔧 Technical", "cmds": [{"cmd": "/menu", "desc": "main bot menu"}, {"cmd": "/settings", "desc": "settings"}, {"cmd": "/status", "desc": "permissions"}, {"cmd": "/clean", "desc": "clean up files and text, /clean — in all chats"}, {"cmd": "/tz +5", "desc": "time zone relative to MSK"}, {"cmd": "/lang", "desc": "language"}, {"cmd": "", "desc": "In /settings also: daily digest, auto-suggestions, auto-notes, auto-translate"}, {"cmd": "", "desc": "In /settings: filter short deletions, filter minor edits, quiet hours 00–08, smart deletions"}]}, {"label": "💎 Subscription", "cmds": [{"cmd": "/sub", "desc": "subscription and payment (for yourself, family, or a friend)"}, {"cmd": "/family", "desc": "family subscription: members (for the owner of a 1+2 family)"}, {"cmd": "/family_add ID", "desc": "add a member if there is a free spot"}, {"cmd": "/family_del ID", "desc": "remove a member"}, {"cmd": "/promo CODE", "desc": "activate a promo code"}]}, {"label": "🎵 Music and video", "cmds": [{"cmd": "/dl link", "desc": "download a video or picture. Or just send the link."}, {"cmd": "/mp3 link", "desc": "audio only"}, {"cmd": "/search title artist", "desc": "find music on YouTube and download it as MP3"}, {"cmd": "/create Name", "desc": "create a playlist"}, {"cmd": "/playlists", "desc": "my playlists"}]}]}, "adm": {"label": "🛠 Admin commands", "subs": [{"label": "💎 Subscriptions", "cmds": [{"cmd": "/give ID 10", "desc": "grant a subscription for 10 days (any number of days)"}, {"cmd": "/give ID forever", "desc": "grant forever"}, {"cmd": "/give_family ID ID ID DAYS", "desc": "grant a family subscription (up to 3 people)"}, {"cmd": "/give_family 111,222,333 forever", "desc": "forever"}, {"cmd": "/revoke ID", "desc": "remove the subscription"}, {"cmd": "/subs", "desc": "subscribers and Stars payment total"}]}, {"label": "🎟 Promo codes", "cmds": [{"cmd": "", "desc": "/promo_create CODE DAYS ACTIVATIONS (-1 = unlimited)"}, {"cmd": "/promo_list", "desc": "list"}, {"cmd": "/promo_info CODE", "desc": "who activated it"}, {"cmd": "/promo_del CODE", "desc": "delete"}]}, {"label": "🔓 Access", "cmds": [{"cmd": "/allow ID", "desc": "free access without a subscription"}, {"cmd": "/disallow ID", "desc": "remove free access"}]}, {"label": "🧰 Other", "cmds": [{"cmd": "/stats", "desc": "connections, messages in the database, file size"}, {"cmd": "/admhelp", "desc": "this help"}]}, {"label": "🚫 Restrictions", "cmds": [{"cmd": "/block ID REASON", "desc": "permanently block a user"}, {"cmd": "/unblock ID", "desc": "remove the block"}, {"cmd": "", "desc": "On a person's card: «Block» / «Restore» buttons"}]}, {"label": "📣 Broadcast", "cmds": [{"cmd": "/all text", "desc": "send a message to all bot users"}]}]}}};
+
+  const T = {
+    ru: {
+      hiName: 'Привет', guest: 'Гость',
+      promoTitle: 'Промокод', promoDesc: 'Введите код, чтобы получить подписку или бонус.', promoBtn: 'Активировать',
+      promoEmpty: 'Введите код.',
+      winterTitle: 'Зимний режим', winterDesc: 'Снежинки на фоне',
+      chatsHint: 'Карточка откроется в чате с ботом. Кнопки работают так же, как в боте.',
+      openCard: 'Карточка в боте', mute: 'Замутить', unmute: 'Снять мут', muted: 'в муте', noUser: 'без юзернейма',
+      moreTap: 'Нажмите на карточку, чтобы открыть полностью', back: 'Назад', muteState: 'Мут', yes2: 'да', no2: 'нет',
+      cmdsBtn: '📖 Список команд', cmdCol: 'Команда', descCol: 'Пояснение', toList: 'К списку команд',
+      regYear: 'Аккаунт создан', seenSince: 'Бот видит с', msgsSaved: 'Сообщений сохранено',
+      access: 'Доступ к боту', allowed: 'есть', limited: 'ограничен', note: 'Заметка', noPeople: 'Пока никого нет. Люди появятся, когда напишут после подключения бота.',
+      reviews: 'Отзывы', reviewsAll: 'Все отзывы', reviewLeave: 'Оставить отзыв',
+      noReviews: 'Пока нет отзывов', anon: 'Аноним', avgLabel: 'средняя оценка',
+      reviewsMore: 'Показаны последние 10 отзывов', alreadyReviewed: 'Вы уже оставили отзыв. Один человек — один отзыв.',
+      rateLabel: 'Ваша оценка', commentPh: 'Комментарий (необязательно, до 100 символов)', hideName: 'Скрыть моё имя и ID',
+      rewardHint: 'За отзыв вы получите бонус: столько дней, сколько звёзд.', sendReview: 'Отправить отзыв',
+      pickRating: 'Выберите оценку.', needReg: 'Сначала зарегистрируйтесь.',
+      howto: 'Как подключить',
+      step1: 'Зарегистрируйтесь или возьмите пробный период',
+      step2: 'Купите тариф во вкладке «Подписка»',
+      step3: 'Бот начнёт сохранять и присылать сообщения',
+      welcomeTitle: 'Добро пожаловать', welcomeDesc: 'Зарегистрируйтесь, чтобы начать. Аккаунт определяется по вашему Telegram, пароль не нужен.',
+      register: 'Зарегистрироваться', regTitle: 'Регистрация', langLabel: 'Язык', tzLabel: 'Часовой пояс', tzHint: 'Пояс нужен, чтобы напоминания и тихие часы работали по вашему времени.', regSubmit: 'Зарегистрироваться',
+      activeTitle: 'Подписка активна', noSubTitle: 'Подписки пока нет',
+      noSubDesc: 'Выберите тариф или возьмите пробный период.',
+      trial: 'Пробный период',
+      subTitle: 'Подписка',
+      forMe: 'Для себя', family: 'Семейная (вы + 2 человека)', gift: 'Купить другу',
+      giftDesc: 'Подарить подписку одному человеку или семейную на троих. Выбор и оплата идут в чате с ботом.',
+      buyOwn: 'Купить себе', buyFam: 'Купить семейную', buyGift: 'Купить другу',
+      payText: 'Оплата проходит в чате с ботом: кнопка откроет нужный раздел.',
+      days: 'дней', forever: 'Навсегда', unit: '⭐ / мес.',
+      name: 'Имя', username: 'Юзернейм', uid: 'ID', regState: 'Регистрация', subState: 'Подписка',
+      yes: 'Зарегистрирован', no: 'Не зарегистрирован',
+      settings: 'Настройки', save: 'Сохранить',
+      quietTitle: 'Тихие часы', quietFrom: 'С', quietTo: 'До', quietSame: 'Начало и конец не могут совпадать.',
+      navHome: 'Главная', navSub: 'Подписка', navChats: 'Чаты', navLibrary: 'Медиа', navProfile: 'Профиль',
+      plan10: '10 дней · ⭐', plan30: '30 дней · ⭐', planLife: 'Навсегда · ⭐', plan10Ton: '10 дней · TON', plan30Ton: '30 дней · TON', planLifeTon: 'Навсегда · TON', saveTrack: '＋ В плейлист', uploadTrack: 'Загрузить', uploadHint: 'MP3, M4A и другие аудиофайлы · до 12 МБ.', musicNav: 'Музыка', musicHero: 'Твоя музыка — в одном месте', musicHeroDesc: 'Личная коллекция, поиск и непрерывное воспроизведение.', nowPlaying: 'Сейчас играет', nothingPlaying: 'Ничего не воспроизводится', chooseTrack: 'Выбери сохранённый трек или найди музыку.', previous: 'Назад', next: 'Далее', shuffle: 'Перемешать', discover: 'Найти музыку', searchPlaceholder: 'Исполнитель, трек или настроение', search: 'Найти', collection: 'Твоя коллекция', collectionHint: 'Музыка, сохранённая в Telegram, появится здесь автоматически.',
+      securePay: 'Безопасная оплата', securePayDesc: 'Выбери тариф. Stars подтверждаются Telegram автоматически. TON-перевод проверяется по уникальному номеру заказа.', paymentMode: 'Кому оформляем подписку', modeSelf: 'Мне', modeFamily: 'Семья: я и до двух участников', modeFriend: 'Одному другу', modeGiftFamily: 'Семья в подарок', recipientIds: 'Telegram ID получателей', recipientHint: 'Для подарка укажи ID через запятую. Семейный тариф включает тебя и до двух ID.', tonTelegramNote: 'Внутри Telegram доступна оплата цифровых услуг только через Stars.',
+      libraryTitle: 'Медиатека', playlistsTitle: 'Плейлисты', remindersTitle: 'Напоминания', create: 'Создать', reminderText: 'Текст напоминания', reminderWhen: 'Дата и время', addReminder: 'Добавить напоминание', librarySyncHint: 'Изменения сохраняются в общей базе бота и приложения.',
+      loginTitle: 'Подключить Telegram', loginHint: 'Войдите через Telegram, чтобы загрузить ваш профиль и синхронизировать данные.', loginButton: 'Войти через Telegram',
+      items: {
+        del_notify: 'Показывать удалённые', edit_notify: 'Показывать изменённые',
+        voice: 'Расшифровывать голосовые', save_media: 'Сохранять фото и медиа',
+        digest: 'Ежедневный дайджест', quiet_night: 'Тихие часы'
+      }
+    },
+    en: {
+      hiName: 'Hi', guest: 'Guest',
+      promoTitle: 'Promo code', promoDesc: 'Enter a code to get a subscription or a bonus.', promoBtn: 'Activate',
+      promoEmpty: 'Enter a code.',
+      winterTitle: 'Winter mode', winterDesc: 'Snowflakes in the background',
+      chatsHint: 'The card opens in the chat with the bot. Buttons work the same as in the bot.',
+      openCard: 'Card in the bot', mute: 'Mute', unmute: 'Unmute', muted: 'muted', noUser: 'no username',
+      moreTap: 'Tap the card to open it fully', back: 'Back', muteState: 'Muted', yes2: 'yes', no2: 'no',
+      cmdsBtn: '📖 Command list', cmdCol: 'Command', descCol: 'Explanation', toList: 'To the command list',
+      regYear: 'Account created', seenSince: 'Bot sees since', msgsSaved: 'Messages saved',
+      access: 'Bot access', allowed: 'yes', limited: 'limited', note: 'Note', noPeople: 'No one yet. People appear once they write after the bot is connected.',
+      reviews: 'Reviews', reviewsAll: 'All reviews', reviewLeave: 'Leave a review',
+      noReviews: 'No reviews yet', anon: 'Anonymous', avgLabel: 'average rating',
+      reviewsMore: 'Showing the latest 10 reviews', alreadyReviewed: 'You have already left a review. One person, one review.',
+      rateLabel: 'Your rating', commentPh: 'Comment (optional, up to 100 characters)', hideName: 'Hide my name and ID',
+      rewardHint: 'You get a bonus for a review: as many days as stars.', sendReview: 'Send review',
+      pickRating: 'Choose a rating.', needReg: 'Register first.',
+      howto: 'How to start',
+      step1: 'Register or start the free trial',
+      step2: 'Buy a plan in the Subscription tab',
+      step3: 'The bot starts saving and forwarding messages',
+      welcomeTitle: 'Welcome', welcomeDesc: 'Register to start. Your account is detected from Telegram, no password needed.',
+      register: 'Register', regTitle: 'Registration', langLabel: 'Language', tzLabel: 'Time zone', tzHint: 'The time zone is used so reminders and quiet hours follow your local time.', regSubmit: 'Register',
+      activeTitle: 'Subscription active', noSubTitle: 'No subscription yet',
+      noSubDesc: 'Choose a plan or start the free trial.',
+      trial: 'Free trial',
+      subTitle: 'Subscription',
+      forMe: 'For me', family: 'Family (you + 2 people)', gift: 'Gift to a friend',
+      giftDesc: 'Gift a subscription to one person or a family plan for three. The choice and payment happen in the chat with the bot.',
+      buyOwn: 'Buy for me', buyFam: 'Buy family plan', buyGift: 'Buy as a gift',
+      payText: 'Payment happens in the chat with the bot: the button opens the right section.',
+      days: 'days', forever: 'Lifetime', unit: '⭐ / mo.',
+      name: 'Name', username: 'Username', uid: 'ID', regState: 'Registration', subState: 'Subscription',
+      yes: 'Registered', no: 'Not registered',
+      settings: 'Settings', save: 'Save',
+      quietTitle: 'Quiet hours', quietFrom: 'From', quietTo: 'Until', quietSame: "Start and end can't be the same.",
+      navHome: 'Home', navSub: 'Plan', navChats: 'Chats', navLibrary: 'Library', navProfile: 'Profile',
+      plan10: '10 days · ⭐', plan30: '30 days · ⭐', planLife: 'Lifetime · ⭐', plan10Ton: '10 days · TON', plan30Ton: '30 days · TON', planLifeTon: 'Lifetime · TON', saveTrack: '＋ Add to playlist', uploadTrack: 'Upload', uploadHint: 'MP3, M4A and other audio files · up to 12 MB.', musicNav: 'Music', musicHero: 'Your music, in one place', musicHeroDesc: 'Your private collection, discovery and uninterrupted playback.', nowPlaying: 'Now playing', nothingPlaying: 'Nothing playing', chooseTrack: 'Choose a saved track or discover something new.', previous: 'Previous', next: 'Next', shuffle: 'Shuffle', discover: 'Discover music', searchPlaceholder: 'Artist, track or mood', search: 'Search', collection: 'Your collection', collectionHint: 'Music saved in Telegram appears here automatically.',
+      securePay: 'Secure checkout', securePayDesc: 'Choose a plan. Telegram confirms Stars payments automatically. TON transfers are matched by a unique order reference.', paymentMode: 'Who is this subscription for?', modeSelf: 'My account', modeFamily: 'Family: me and up to two members', modeFriend: 'One friend', modeGiftFamily: 'Gift a family plan', recipientIds: 'Recipient Telegram IDs', recipientHint: 'For gifts, enter IDs separated by commas. A family plan includes you and up to two IDs.', tonTelegramNote: 'Only Telegram Stars can be used to pay for digital services inside Telegram.',
+      libraryTitle: 'Your library', playlistsTitle: 'Playlists', remindersTitle: 'Reminders', create: 'Create', reminderText: 'Reminder text', reminderWhen: 'Date and time', addReminder: 'Add reminder', librarySyncHint: 'Changes are saved to the shared bot and app database.',
+      loginTitle: 'Connect Telegram', loginHint: 'Sign in with Telegram to load your profile and sync your data.', loginButton: 'Sign in with Telegram',
+      items: {
+        del_notify: 'Show deleted messages', edit_notify: 'Show edited messages',
+        voice: 'Transcribe voice messages', save_media: 'Save photos and media',
+        digest: 'Daily digest', quiet_night: 'Quiet hours'
+      }
+    }
+  };
+  const L = T[lang];
+  const logoutButton = document.getElementById('logoutBtn'); if(logoutButton) logoutButton.textContent = lang==='en'?'Sign out of this device':'Выйти на этом устройстве';
+  document.getElementById('newPlaylist').placeholder = lang === 'en' ? 'Playlist name' : 'Название плейлиста';
+  document.getElementById('reminderText').placeholder = lang === 'en' ? 'What should I remind you about?' : 'О чём напомнить?';
+  document.getElementById('musicQuery').placeholder = L.searchPlaceholder;
+
+  // Отправка действия боту. После sendData приложение закрывается, бот отвечает в чате.
+  function send(obj) {
+    try {
+      tg.sendData(JSON.stringify(obj));
+    } catch (e) {
+      alert(lang === 'en' ? 'Open this page from the bot button.' : 'Откройте страницу кнопкой из бота.');
+    }
+  }
+  const runCb = data => apiToken ? apiCall('/api/callback', {data}).catch(()=>alert(lang==='en'?'Action failed.':'Не удалось выполнить действие.')) : send({ action: 'cb', data });
+  const runCmd = text => apiToken ? apiCall('/api/command', {text}).catch(()=>alert(lang==='en'?'Command failed.':'Команда не выполнена.')) : send({ action: 'cmd', text });
+  // Secure API: Telegram initData / Login Widget is verified by the bot backend.
+  const API_BASE = String(window.TOSHA_API_BASE || '').replace(/\/$/, ''); // API origin is a trusted build-time setting
+  let apiToken = '', apiState = null, refreshTimer = 0;
+  async function apiCall(path, body) {
+    if (!API_BASE || !apiToken) throw new Error('api_unavailable');
+    const response = await fetch(API_BASE + path, { method: body ? 'POST' : 'GET',
+      headers: { 'Authorization': 'Bearer ' + apiToken, ...(body ? {'Content-Type':'application/json'} : {}) },
+      body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401 && apiToken) { apiToken=''; apiState=null; showLogin(); }
+      throw new Error(data.error || 'request_failed');
+    }
+    return data;
+  }
+  async function apiLogin(initData) {
+    if (!API_BASE) return false;
+    const response = await fetch(API_BASE + '/api/auth/webapp', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({initData}) });
+    if (!response.ok) throw new Error('telegram_auth_failed');
+    apiToken = (await response.json()).token;
+    return true;
+  }
+  window.onTelegramAuth = async function(telegramUser) {
+    try {
+      const response = await fetch(API_BASE + '/api/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user:telegramUser})});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'telegram_auth_failed');
+      apiToken = data.token;
+      await refreshAppState();
+      document.getElementById('loginBox')?.remove();
+    } catch (e) { alert(lang === 'en' ? 'Telegram sign-in failed. Please try again.' : 'Не удалось войти через Telegram. Попробуйте ещё раз.'); }
+  };
+  async function refreshAppState() {
+    apiState = await apiCall('/api/state');
+    if (Array.isArray(apiState.people)) { CHATS = apiState.people; renderChats(); }
+    renderLibrary();
+    renderMusic();
+    if (typeof loadContactAvatars === 'function') loadContactAvatars();
+    if (apiState.user) {
+      user.first_name = apiState.user.first_name || user.first_name;
+      user.last_name = apiState.user.last_name || '';
+      user.username = apiState.user.username || '';
+      user.id = apiState.user.id;
+      user.photo = apiState.user.photo_url || user.photo;
+      const name = [user.first_name,user.last_name].filter(Boolean).join(' ') || L.guest;
+      document.getElementById('hi').innerHTML = '<span class="greet">' + L.hiName + ',</span>' + escapeHtml(user.first_name || L.guest);
+      document.getElementById('who').textContent = user.username ? '@' + user.username : '';
+      setAvatar(document.getElementById('avatar'), user.photo, user.first_name);
+      document.getElementById('pName').textContent = name;
+      document.getElementById('pUser').textContent = user.username ? '@' + user.username : '—';
+      document.getElementById('pId').textContent = user.id;
+      document.getElementById('pReg').textContent = apiState.registered ? L.yes : L.no;
+      document.getElementById('pSub').textContent = apiState.sub_status || (apiState.active ? L.activeTitle : L.noSubTitle);
+      Object.keys(L.items).forEach(k => { const el = document.getElementById(k); if (el && apiState.settings) el.checked = !!apiState.settings[k]; });
+      const heroEl = document.getElementById('hero');
+      if (!apiState.registered) {
+        heroEl.innerHTML = '<div class="title">' + L.welcomeTitle + '</div><div class="desc">' + L.welcomeDesc + '</div><button class="btn" id="regBtn">' + L.register + '</button>';
+        document.getElementById('regBtn').onclick = showRegister;
+      } else if (apiState.active) {
+        heroEl.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc">' + (lang==='en'?'Your subscription is active.':'Ваша подписка активна.') + '</div><button class="btn ghost" id="subBtn">' + L.subTitle + '</button>';
+        document.getElementById('subBtn').onclick = () => document.querySelector('[data-tab="tab-sub"]').click();
+      } else {
+        heroEl.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc + '</div><button class="btn" id="trialBtn">' + L.trial + '</button>';
+        document.getElementById('trialBtn').onclick = () => runCmd('/start');
+      }
+    }
+  }
+  function showLogin() {
+    document.getElementById('loginBox')?.remove();
+    const wrap = document.createElement('div'); wrap.id = 'loginBox'; wrap.className = 'card';
+    if (IN_TG) {
+      wrap.innerHTML = '<div class="title s">' + (lang==='en'?'Session ended':'Сессия завершена') + '</div><div class="desc">' + (lang==='en'?'Close this Mini App and open it again from the ToshaWatch bot to sign in.':'Закройте Mini App и откройте его заново из бота ToshaWatch, чтобы войти.') + '</div>';
+      document.querySelector('#tab-home').prepend(wrap); return;
+    }
+    wrap.innerHTML = '<div class="title s">' + L.loginTitle + '</div><div class="desc">' + L.loginHint + '</div>' +
+      (API_BASE ? '<div id="telegramLoginWidget"></div>' : '<button class="btn" id="openTelegramLogin">' + L.loginButton + '</button>');
+    document.querySelector('#tab-home').prepend(wrap);
+    if (!API_BASE) { document.getElementById('openTelegramLogin').onclick = () => openBot('connect', null); return; }
+    const script = document.createElement('script'); script.async = true; script.src = 'https://telegram.org/js/telegram-widget.js?22';
+    script.setAttribute('data-telegram-login', BOT); script.setAttribute('data-size', 'large'); script.setAttribute('data-userpic', 'true');
+    script.setAttribute('data-request-access', 'write'); script.setAttribute('data-onauth', 'onTelegramAuth(user)');
+    document.getElementById('telegramLoginWidget').append(script);
+  }
+  // Регистрация и пробный период: открываем чат с ботом по ссылке /start (без sendData)
+  const IN_TG = !!tg.initData; // only signed Mini App initData counts as an in-app session
+  function openBot(arg, action) {
+    if (IN_TG && action) { send({ action: action }); return; }
+    const link = 'https://t.me/' + BOT + '?start=' + arg;
+    try { if (tg.openTelegramLink) { tg.openTelegramLink(link); return; } } catch (e) {}
+    window.open(link, '_blank');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  // Подписи
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = L[el.dataset.i18n];
+    if (typeof v === 'string') el.textContent = v;
+  });
+
+  // Аватар: фото из Telegram, если оно есть, иначе первая буква
+  function setAvatar(el, photo, name) {
+    el.innerHTML = '';
+    if (photo) {
+      const img = document.createElement('img');
+      img.src = photo;
+      img.onerror = () => { el.textContent = (name || 'T').charAt(0).toUpperCase(); };
+      el.append(img);
+    } else {
+      el.textContent = (name || 'T').charAt(0).toUpperCase();
+    }
+  }
+
+  // Шапка и профиль
+  const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || L.guest;
+  document.getElementById('hi').innerHTML = '<span class="greet">' + L.hiName + ',</span>' + escapeHtml(user.first_name || L.guest);
+  document.getElementById('today').textContent = new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('who').textContent = user.username ? '@' + user.username : '';
+  setAvatar(document.getElementById('avatar'), user.photo, user.first_name);
+  document.getElementById('pName').textContent = fullName;
+  document.getElementById('pUser').textContent = user.username ? '@' + user.username : '—';
+  document.getElementById('pId').textContent = user.id || '—';
+  document.getElementById('pReg').textContent = reg ? L.yes : L.no;
+  document.getElementById('pSub').textContent = active ? L.activeTitle : L.noSubTitle;
+  document.getElementById('subStatus').textContent = subStatus;
+
+  // Главная: блок регистрации и подписки
+  const hero = document.getElementById('hero');
+  if (!reg) {
+    hero.innerHTML = '<div class="title">' + L.welcomeTitle + '</div><div class="desc">' + L.welcomeDesc +
+      '</div><button class="btn" id="regBtn">' + L.register + '</button>';
+    document.getElementById('regBtn').onclick = () => showRegister();
+  } else if (active) {
+    hero.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc"></div>' +
+      '<button class="btn ghost" id="subBtn">' + L.subTitle + '</button>';
+    hero.querySelector('.desc').textContent = subStatus;
+    document.getElementById('subBtn').onclick = () => document.querySelector('[data-tab="tab-sub"]').click();
+  } else {
+    hero.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc +
+      '</div><button class="btn" id="trialBtn">' + L.trial + '</button>';
+    document.getElementById('trialBtn').onclick = () => openBot('trial', 'start');
+  }
+
+  // Промокод
+  document.getElementById('promoBtn').onclick = () => {
+    const code = document.getElementById('promoCode').value.trim();
+    if (!code) { alert(L.promoEmpty); return; }
+    runCmd('/promo ' + code);
+  };
+
+  // Полная карточка человека в приложении (как в боте)
+  const cardView = document.getElementById('cardView');
+  function showCard(c) {
+    const rows = [
+      [L.uid, c.uid],
+      [L.regYear, '≈ ' + c.regY],
+      [L.seenSince, c.seen || '—'],
+      [L.msgsSaved, c.msgs],
+      [L.access, c.blocked ? L.limited : L.allowed],
+      [L.muteState, c.muted ? L.yes2 : L.no2]
+    ];
+    cardView.innerHTML =
+      '<div class="sheet-top">' +
+        '<button class="btn ghost" id="cardBack">‹ ' + L.back + '</button>' +
+        (c.muted ? '<span class="tag">' + L.muted + '</span>' : '') +
+      '</div>' +
+      '<div class="sheet-head">' +
+        '<div class="avatar lg" data-contact-avatar="' + c.uid + '" data-name="' + escapeHtml((c.name || '?').charAt(0)) + '" style="margin:0 auto">' + escapeHtml((c.name || '?').charAt(0).toUpperCase()) + '</div>' +
+        '<div class="pname" style="margin-top:12px">' + escapeHtml(c.name || '—') + '</div>' +
+        '<div class="psub">' + (c.uname ? '@' + escapeHtml(c.uname) : L.noUser) + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        rows.map(([k, v]) => '<div class="row"><span class="label">' + k + '</span><span>' +
+          escapeHtml(v) + '</span></div>').join('') +
+      '</div>' +
+      (c.note ? '<div class="card"><div class="label" style="margin-bottom:6px">' + L.note + '</div>' +
+        '<div>' + escapeHtml(c.note) + '</div></div>' : '') +
+      '<button class="btn" id="cardMute">' + (c.muted ? L.unmute : L.mute) + '</button>' +
+      '<button class="btn ghost" id="cardOpenBot">' + L.openCard + '</button>';
+    document.getElementById('cardBack').onclick = () => cardView.classList.remove('open');
+    document.getElementById('cardMute').onclick = () => runCb((c.muted ? 'unm:' : 'mute:') + c.uid);
+    document.getElementById('cardOpenBot').onclick = () => runCb('card:' + c.uid);
+    cardView.classList.add('open');
+    cardView.scrollTop = 0;
+    loadContactAvatars();
+  }
+
+  // Отзывы в приложении: полный список и форма отзыва
+  function sheetTop(title) {
+    return '<div class="sheet-top"><button class="btn ghost" id="sheetBack">‹ ' + L.back + '</button>' +
+      '<span class="muted">' + title + '</span></div>';
+  }
+  function openSheet(html, onBack) {
+    cardView.innerHTML = html;
+    cardView.classList.add('open');
+    cardView.scrollTop = 0;
+    const back = document.getElementById('sheetBack');
+    if (back) back.onclick = onBack || (() => cardView.classList.remove('open'));
+  }
+  function showAllReviews() {
+    let body = '<div class="rev-avg">★ ' + REV.avg + ' <small>' + L.avgLabel + ' · ' + REV.n + '</small></div>';
+    if (!REV.items.length) body += '<div class="muted">' + L.noReviews + '</div>';
+    REV.items.forEach(([name, rating, comment]) => {
+      body += '<div class="card"><div class="who2">' + (name ? escapeHtml(name) : L.anon) + ' · ★ ' + rating +
+        '</div>' + (comment ? '<div class="c">' + escapeHtml(comment) + '</div>' : '') + '</div>';
+    });
+    if (REV.n > REV.items.length) body += '<div class="hint">' + L.reviewsMore + '</div>';
+    openSheet(sheetTop(L.reviews) + body + '<button class="btn" id="goWrite">' + L.reviewLeave + '</button>');
+    document.getElementById('goWrite').onclick = () => showWriteReview();
+  }
+  // Регистрация внутри приложения: язык и часовой пояс, затем данные уходят боту
+  function showRegister() {
+    const rel = Math.max(-12, Math.min(14, Math.round((-new Date().getTimezoneOffset() - 180) / 60)));
+    let tzOpts = '';
+    for (let h = -12; h <= 14; h++) {
+      tzOpts += '<option value="' + h + '"' + (h === rel ? ' selected' : '') + '>' +
+        (h === 0 ? 'MSK' : 'MSK ' + (h > 0 ? '+' : '') + h) + '</option>';
+    }
+    openSheet(sheetTop(L.regTitle) +
+      '<div class="card"><div class="label" style="margin-bottom:8px">' + L.langLabel + '</div>' +
+      '<select class="sel" id="rgLang" style="width:100%">' +
+        '<option value="ru"' + (lang === 'ru' ? ' selected' : '') + '>Русский</option>' +
+        '<option value="en"' + (lang === 'en' ? ' selected' : '') + '>English</option></select>' +
+      '<div class="label" style="margin:14px 0 8px">' + L.tzLabel + '</div>' +
+      '<select class="sel" id="rgTz" style="width:100%">' + tzOpts + '</select>' +
+      '<div class="hint" style="margin-top:10px">' + L.tzHint + '</div></div>' +
+      '<button class="btn" id="rgGo">' + L.regSubmit + '</button>');
+    document.getElementById('rgGo').onclick = async () => {
+      const selectedLang = document.getElementById('rgLang').value;
+      const tz = parseInt(document.getElementById('rgTz').value, 10);
+      if (apiToken) { try { await apiCall('/api/register', {lang:selectedLang, tz}); await refreshAppState(); cardView.classList.remove('open'); return; } catch(e) { alert(lang === 'en' ? 'Could not save registration.' : 'Не удалось сохранить регистрацию.'); return; } }
+      if (IN_TG) { send({ action: 'register', lang:selectedLang, tz }); return; }
+      openBot('reg', null);
+    };
+  }
+  function showWriteReview() {
+    if (!reg) {
+      openSheet(sheetTop(L.reviewLeave) + '<div class="card muted">' + L.needReg + '</div>' +
+        '<button class="btn" id="regFromSheet">' + L.register + '</button>');
+      document.getElementById('regFromSheet').onclick = () => showRegister();
+      return;
+    }
+    if (REV.mine) {
+      openSheet(sheetTop(L.reviewLeave) + '<div class="card muted">' + L.alreadyReviewed + '</div>');
+      return;
+    }
+    let rating = 0;
+    openSheet(sheetTop(L.reviewLeave) +
+      '<div class="card"><div class="label" style="margin-bottom:10px">' + L.rateLabel + '</div>' +
+      '<div class="stars" id="stars">' + [1, 2, 3, 4, 5].map(n => '<button data-r="' + n + '">★</button>').join('') + '</div>' +
+      '<textarea class="text" id="rvText" maxlength="100" rows="3" placeholder="' + L.commentPh + '" ' +
+        'style="text-transform:none;margin-top:12px;resize:none"></textarea>' +
+      '<label class="row" style="border:0;padding:12px 0 0"><span>' + L.hideName + '</span>' +
+        '<span class="switch"><input type="checkbox" id="rvHide"><span></span></span></label>' +
+      '<div class="hint" style="margin-top:10px">' + L.rewardHint + '</div></div>' +
+      '<button class="btn" id="rvSend">' + L.sendReview + '</button>');
+    const stars = [...document.querySelectorAll('#stars button')];
+    stars.forEach(b => b.onclick = () => {
+      rating = +b.dataset.r;
+      stars.forEach(x => x.classList.toggle('on', +x.dataset.r <= rating));
+      haptic();
+    });
+    document.getElementById('rvSend').onclick = () => {
+      if (!rating) { alert(L.pickRating); return; }
+      send({ action: 'review', rating: rating,
+        comment: document.getElementById('rvText').value.trim(),
+        hide: document.getElementById('rvHide').checked ? 1 : 0 });
+    };
+  }
+
+  // Список команд, как в боте: группа → категория → блоки «Команда / Пояснение»
+  function showCommands() {
+    const G = CMDS[lang];
+    const groups = ['chat', 'bot'].concat(IS_ADMIN ? ['adm'] : []);
+    openSheet(sheetTop(L.cmdsBtn) +
+      groups.map(g => '<button class="btn ghost cmd-row" data-g="' + g + '">' + escapeHtml(G[g].label) + '</button>').join(''),
+      () => cardView.classList.remove('open'));
+    document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => showGroup(b.dataset.g));
+  }
+  function showGroup(g) {
+    const G = CMDS[lang][g];
+    openSheet(sheetTop(G.label) +
+      G.subs.map((sub, i) => '<button class="btn ghost cmd-row" data-s="' + i + '">' + escapeHtml(sub.label) + '</button>').join('') +
+      '<button class="btn ghost cmd-row" id="toList">' + L.toList + '</button>', () => showCommands());
+    document.getElementById('toList').onclick = () => showCommands();
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => showSub(g, +b.dataset.s));
+  }
+  function showSub(g, i) {
+    const sub = CMDS[lang][g].subs[i];
+    const cards = sub.cmds.map(c => c.cmd
+      ? '<div class="card cmd-card"><div class="label">' + L.cmdCol + '</div>' +
+          '<div class="cmd-code">' + escapeHtml(c.cmd) + '</div>' +
+          '<div class="label" style="margin-top:12px">' + L.descCol + '</div>' +
+          '<div class="cmd-desc">' + escapeHtml(c.desc) + '</div></div>'
+      : '<div class="card cmd-desc">' + escapeHtml(c.desc) + '</div>').join('');
+    openSheet(sheetTop(sub.label) + cards +
+      '<button class="btn ghost cmd-row" id="toGroup">' + L.toList + '</button>', () => showGroup(g));
+    document.getElementById('toGroup').onclick = () => showGroup(g);
+  }
+
+  // Зимний режим: снежинки на фоне. Состояние помним на этом устройстве.
+  let snowCanvas = null, snowRaf = 0, snowFlakes = [];
+  const newFlake = initial => ({
+    x: Math.random() * innerWidth, y: initial ? Math.random() * innerHeight : -10,
+    r: 1 + Math.random() * 2.6, vy: 0.4 + Math.random() * 0.9, vx: -0.3 + Math.random() * 0.6,
+    drift: Math.random() * Math.PI * 2, ds: 0.01 + Math.random() * 0.02, a: 0.5 + Math.random() * 0.5
+  });
+  function snowResize() {
+    if (!snowCanvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    snowCanvas.width = innerWidth * dpr;
+    snowCanvas.height = innerHeight * dpr;
+    snowCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function snowStart() {
+    if (snowCanvas) return;
+    snowCanvas = document.createElement('canvas');
+    snowCanvas.id = 'snow';
+    document.body.prepend(snowCanvas);
+    snowResize();
+    window.addEventListener('resize', snowResize);
+    snowFlakes = Array.from({ length: 210 }, () => newFlake(true));
+    const ctx = snowCanvas.getContext('2d');
+    const frame = () => {
+      const W = innerWidth, H = innerHeight;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      for (const f of snowFlakes) {
+        f.drift += f.ds;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.drift) * 0.4;
+        if (f.y > H + 10) Object.assign(f, newFlake(false));
+        if (f.x < -10) f.x = W + 10;
+        if (f.x > W + 10) f.x = -10;
+        ctx.globalAlpha = f.a;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      snowRaf = requestAnimationFrame(frame);
+    };
+    snowRaf = requestAnimationFrame(frame);
+  }
+  function snowStop() {
+    cancelAnimationFrame(snowRaf);
+    window.removeEventListener('resize', snowResize);
+    if (snowCanvas) snowCanvas.remove();
+    snowCanvas = null;
+    snowFlakes = [];
+  }
+  const winter = document.getElementById('winter');
+  let winterOn = false;
+  try { winterOn = localStorage.getItem('tw_winter') === '1'; } catch (e) {}
+  winter.checked = winterOn;
+  if (winterOn) snowStart();
+  winter.addEventListener('change', () => {
+    haptic();
+    try { localStorage.setItem('tw_winter', winter.checked ? '1' : '0'); } catch (e) {}
+    winter.checked ? snowStart() : snowStop();
+  });
+
+  // Чаты: карточки людей, как в боте
+  const chatBox = document.getElementById('chats');
+  function renderChats() { chatBox.innerHTML = '';
+  if (!CHATS.length) {
+    chatBox.innerHTML = '<div class="card muted">' + L.noPeople + '</div>';
+  }
+  CHATS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    const rows = [
+      [L.uid, c.uid],
+      [L.regYear, '≈ ' + c.regY],
+      [L.seenSince, c.seen || '—'],
+      [L.msgsSaved, c.msgs],
+      [L.access, c.blocked ? L.limited : L.allowed]
+    ];
+    if (c.note) rows.push([L.note, c.note]);
+    el.innerHTML =
+      '<div class="pc-head" data-open="1">' +
+        '<div class="avatar sm" data-contact-avatar="' + c.uid + '" data-name="' + escapeHtml((c.name || '?').charAt(0)) + '">' + escapeHtml((c.name || '?').charAt(0).toUpperCase()) + '</div>' +
+        '<div class="pc-title"><div class="pname">' + escapeHtml(c.name || '—') + '</div>' +
+        '<div class="psub">' + (c.uname ? '@' + escapeHtml(c.uname) : L.noUser) + '</div></div>' +
+        (c.muted ? '<span class="tag">' + L.muted + '</span>' : '') +
+      '</div>' +
+      '<div class="pc-rows">' +
+        rows.map(([k, v]) => '<div class="row"><span class="label">' + k + '</span><span>' +
+          escapeHtml(v) + '</span></div>').join('') +
+      '</div>' +
+      '<div class="more">' + L.moreTap + '</div>' +
+      '<div class="btns">' +
+        '<button class="btn small ghost" data-act="card">' + L.openCard + '</button>' +
+        '<button class="btn small ' + (c.muted ? 'ghost' : 'danger') + '" data-act="mute">' +
+          (c.muted ? L.unmute : L.mute) + '</button>' +
+      '</div>';
+    el.style.animationDelay = (chatBox.children.length * 70) + 'ms';
+    el.querySelector('[data-act="card"]').onclick = () => runCb('card:' + c.uid);
+    el.querySelector('.pc-head').onclick = () => showCard(c);
+    el.querySelector('[data-act="mute"]').onclick = () => runCb((c.muted ? 'unm:' : 'mute:') + c.uid);
+    chatBox.append(el);
+  });
+  }
+  renderChats();
+
+  // Отзывы
+  const rv = document.getElementById('reviews');
+  if (!REV.n) {
+    rv.innerHTML = '<div class="muted">' + L.noReviews + '</div>';
+  } else {
+    let html = '<div class="rev-avg">★ ' + REV.avg + ' <small>' + L.avgLabel + '</small></div>';
+    (REV.items || []).slice(0, 3).forEach(([name, rating, comment]) => {
+      const who = name ? escapeHtml(name) : L.anon;
+      html += '<div class="rev-item"><div class="who2">' + who + ' · ★ ' + rating + '</div>' +
+        (comment ? '<div class="c">' + escapeHtml(comment) + '</div>' : '') + '</div>';
+    });
+    rv.innerHTML = html;
+  }
+  rv.insertAdjacentHTML('beforeend',
+    '<div class="btns"><button class="btn small ghost" id="revAll">' + L.reviewsAll + '</button>' +
+    '<button class="btn small" id="revLeave">' + L.reviewLeave + '</button></div>');
+  document.getElementById('revAll').onclick = () => showAllReviews();
+  document.getElementById('revLeave').onclick = () => showWriteReview();
+
+  // Вкладка «Подписка»: тарифы для себя, семейные и подарок
+  function planCards(box, prices, keys) {
+    box.innerHTML = '';
+    const list = [
+      ['10 ' + L.days, prices[keys[0]]],
+      ['30 ' + L.days, prices[keys[1]]],
+      [L.forever, prices[keys[2]]]
+    ];
+    list.forEach(([label, price]) => {
+      const amount = Number(price);
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const d = document.createElement('div'); d.className = 'plan';
+      const name = document.createElement('div'); name.className = 'name'; name.textContent = label;
+      const value = document.createElement('div'); value.className = 'price'; value.textContent = '⭐ ' + amount;
+      const unit = document.createElement('div'); unit.className = 'unit'; unit.textContent = L.unit;
+      d.append(name, value, unit); box.append(d);
+    });
+  }
+  planCards(document.getElementById('planOwn'), PL, ['d10', 'd30', 'life']);
+  planCards(document.getElementById('planFam'), FAM, ['fd10', 'fd30', 'flife']);
+
+  document.getElementById('buyBtn').onclick = () => runCb('sub:buyself');
+  document.getElementById('buyOwnBtn').onclick = () => runCb('sub:buyself');
+  document.getElementById('buyFamBtn').onclick = () => runCb('sub:selffam');
+  document.getElementById('giftBtn').onclick = () => runCb('sub:giftmenu');
+
+  // Настройки (переключатели)
+  const box = document.getElementById('settings');
+  Object.keys(L.items).forEach(key => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<span>' + L.items[key] + '</span><label class="switch"><input type="checkbox" id="' + key +
+      '"' + (q.get(key) === '1' ? ' checked' : '') + '><span></span></label>';
+    box.append(row);
+  });
+  // Время тишины: часы от 00:00 до 23:00
+  const qf = document.getElementById('qf');
+  const qt = document.getElementById('qt');
+  for (let h = 0; h < 24; h++) {
+    const label = (h < 10 ? '0' : '') + h + ':00';
+    qf.add(new Option(label, h, false, h === quietFrom));
+    qt.add(new Option(label, h, false, h === quietTo));
+  }
+  document.querySelectorAll('#settings input').forEach(i => i.addEventListener('change', haptic));
+
+  document.getElementById('cmdsBtn').onclick = () => showCommands();
+  document.getElementById('saveBtn').onclick = async () => {
+    if (qf.value === qt.value) { alert(L.quietSame); return; }
+    const data = { quiet_from: +qf.value, quiet_to: +qt.value };
+    Object.keys(L.items).forEach(key => { data[key] = document.getElementById(key).checked ? 1 : 0; });
+    if (apiToken) { try { await apiCall('/api/settings', data); await refreshAppState(); alert(lang==='en'?'Settings saved.':'Настройки сохранены.'); } catch(e) { alert(lang==='en'?'Could not save settings.':'Не удалось сохранить настройки.'); } }
+    else send({action:'settings', ...data});
+  };
+
+  // Переключение вкладок
+  document.querySelectorAll('.bottom button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.bottom button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo(0, 0);
+    };
+  });
+
+  // Shared playlists and reminders. Polling keeps the app in sync with bot-side changes.
+  function renderLibrary() {
+    if (!apiState) return;
+    const plBox = document.getElementById('playlistList');
+    plBox.innerHTML = '';
+    (apiState.playlists || []).forEach(p => {
+      const el = document.createElement('div'); el.className = 'library-item';
+      const main = document.createElement('div'); main.className = 'lib-main';
+      const title = document.createElement('div'); title.className = 'lib-title'; title.textContent = p.name;
+      const sub = document.createElement('div'); sub.className = 'lib-sub'; sub.textContent = (p.tracks || []).length + (lang==='en'?' tracks':' треков');
+      main.append(title,sub); el.append(main);
+      const add=document.createElement('button');add.className='btn small ghost';add.textContent='+';add.title=lang==='en'?'Upload audio in the app':'Загрузить аудио в приложение';add.onclick=()=>{document.querySelector('[data-tab=\"tab-music\"]').click();document.getElementById('musicUploadPlaylist').value=String(p.id);document.getElementById('musicUploadFile').click();};el.append(add);
+      const trackList=document.createElement('div');trackList.className='library-list';
+      (p.tracks || []).forEach(t => {
+        const tr=document.createElement('div');tr.className='library-item';const nm=document.createElement('div');nm.className='lib-main';
+        const tt=document.createElement('div');tt.className='lib-title';tt.textContent=t.title|| (lang==='en'?'Untitled track':'Трек без названия');
+        const meta=document.createElement('div');meta.className='lib-sub';meta.textContent=t.performer||'';nm.append(tt,meta);tr.append(nm);
+        const play=document.createElement('button');play.className='btn small ghost';play.textContent='▶';play.title=lang==='en'?'Play':'Воспроизвести';play.onclick=()=>{const all=(apiState.playlists||[]).flatMap(p=>(p.tracks||[]).map(t=>({...t,playlist:p.name})));previewMode=false;musicQueue=all;renderMusic();const i=all.findIndex(x=>x.id===t.id);playTrack(i);};tr.append(play);
+        const rm=document.createElement('button');rm.className='btn small danger';rm.textContent='×';rm.title=lang==='en'?'Remove track':'Удалить трек';rm.onclick=async()=>{try{await apiCall('/api/playlists/track/delete',{id:t.id});await refreshAppState();}catch(e){alert(lang==='en'?'Could not remove track.':'Не удалось удалить трек.');}};tr.append(rm);trackList.append(tr);
+      });
+      if(trackList.children.length)el.append(trackList);
+      const rename=document.createElement('button');rename.className='btn small ghost';rename.textContent=lang==='en'?'Rename':'Переименовать';rename.onclick=async()=>{const name=prompt(lang==='en'?'New playlist name:':'Новое название плейлиста:',p.name);if(!name||!name.trim())return;try{await apiCall('/api/playlists/rename',{id:p.id,name:name.trim()});await refreshAppState();}catch(e){alert(lang==='en'?'Could not rename playlist.':'Не удалось переименовать плейлист.');}};el.append(rename);
+      const del=document.createElement('button');del.className='btn small danger';del.textContent=lang==='en'?'Delete playlist':'Удалить плейлист';del.title=lang==='en'?'Delete playlist':'Удалить плейлист';del.onclick=async()=>{if(!confirm(lang==='en'?'Delete this playlist?':'Удалить этот плейлист?'))return;try{await apiCall('/api/playlists/delete',{id:p.id});await refreshAppState();}catch(e){alert(lang==='en'?'Something went wrong.':'Произошла ошибка.');}};el.append(del);
+      plBox.append(el);
+    });
+    if (!(apiState.playlists || []).length) plBox.textContent = lang==='en'?'No playlists yet. Create one above.':'Плейлистов пока нет. Создайте первый выше.';
+    const rmBox=document.getElementById('reminderList');rmBox.innerHTML='';
+    (apiState.reminders||[]).forEach(r=>{
+      const el=document.createElement('div');el.className='library-item';const main=document.createElement('div');main.className='lib-main';
+      const title=document.createElement('div');title.className='lib-title';title.textContent=r.text;
+      const sub=document.createElement('div');sub.className='lib-sub';sub.textContent=new Date(r.due_ts*1000).toLocaleString(lang==='en'?'en-US':'ru-RU');main.append(title,sub);el.append(main);
+      const edit=document.createElement('button');edit.className='btn small ghost';edit.textContent=lang==='en'?'Edit':'Изменить';edit.onclick=async()=>{const nextText=prompt(lang==='en'?'Reminder text:':'Текст напоминания:',r.text);if(!nextText||!nextText.trim())return;const localDate=new Date(r.due_ts*1000);localDate.setMinutes(localDate.getMinutes()-localDate.getTimezoneOffset());const nextWhen=prompt(lang==='en'?'New date and time (YYYY-MM-DDTHH:mm):':'Новая дата и время (ГГГГ-ММ-ДДTЧЧ:ММ):',localDate.toISOString().slice(0,16));if(!nextWhen)return;const stamp=new Date(nextWhen).getTime();if(!Number.isFinite(stamp)||stamp<=Date.now()){alert(lang==='en'?'Choose a future date.':'Выберите дату в будущем.');return;}try{await apiCall('/api/reminders/edit',{id:r.id,text:nextText.trim(),due_ts:Math.floor(stamp/1000)});await refreshAppState();}catch(e){alert(lang==='en'?'Could not update reminder.':'Не удалось изменить напоминание.');}};el.append(edit);
+      const del=document.createElement('button');del.className='btn small danger';del.textContent='×';del.onclick=async()=>{try{await apiCall('/api/reminders/delete',{id:r.id});await refreshAppState();}catch(e){alert(lang==='en'?'Something went wrong.':'Произошла ошибка.');}};el.append(del);rmBox.append(el);
+    });
+    if (!(apiState.reminders||[]).length) rmBox.textContent=lang==='en'?'No upcoming reminders.':'Нет активных напоминаний.';
+  }
+  document.getElementById('createPlaylist').onclick=async()=>{
+    const name=document.getElementById('newPlaylist').value.trim();if(!name)return;
+    if(!apiToken){runCmd('/create '+name);return;}
+    try{await apiCall('/api/playlists/create',{name});document.getElementById('newPlaylist').value='';await refreshAppState();}catch(e){alert(lang==='en'?'Could not create playlist.':'Не удалось создать плейлист.');}
+  };
+  document.getElementById('createReminder').onclick=async()=>{
+    const text=document.getElementById('reminderText').value.trim(), when=document.getElementById('reminderWhen').value;
+    if(!text||!when){alert(lang==='en'?'Enter reminder text and date.':'Введите текст и дату напоминания.');return;}
+    if(!apiToken){const d=new Date(when);const stamp=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');runCmd('/remind '+stamp+' '+text);return;}
+    try{await apiCall('/api/reminders/create',{text,due_ts:Math.floor(new Date(when).getTime()/1000)});document.getElementById('reminderText').value='';await refreshAppState();}catch(e){alert(lang==='en'?'Could not create reminder.':'Не удалось создать напоминание.');}
+  };
+  // Tosha Music: browser playback streams private Telegram files through short-lived server tickets.
+  let musicQueue = [], musicIndex = -1, previewMode = false;
+  function collectTracks(){ return (apiState?.playlists||[]).flatMap(p=>(p.tracks||[]).map(t=>({...t,playlist:p.name}))); }
+  function renderMusic(){
+    const box=document.getElementById('musicCollection'); if(!box||!apiState)return;
+    const uploadSelect=document.getElementById('musicUploadPlaylist');
+    if(uploadSelect){const prior=uploadSelect.value;uploadSelect.innerHTML='';(apiState.playlists||[]).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;uploadSelect.append(o);});if(prior)uploadSelect.value=prior;}
+    const tracks=collectTracks(); box.innerHTML='';
+    tracks.forEach((t,i)=>{const el=document.createElement('div');el.className='library-item';const m=document.createElement('div');m.className='lib-main';const n=document.createElement('div');n.className='lib-title';n.textContent=t.title||L.nothingPlaying;const d=document.createElement('div');d.className='lib-sub';d.textContent=[t.performer,t.playlist].filter(Boolean).join(' · ');m.append(n,d);const b=document.createElement('button');b.className='btn small ghost';b.textContent='▶';b.onclick=()=>{musicQueue=tracks;previewMode=false;playTrack(i);};el.append(m,b);box.append(el);});
+    if(!tracks.length)box.textContent=lang==='en'?'Your saved music appears here. Upload a file or add tracks from search.':'Здесь появится сохранённая музыка. Загрузите файл или добавьте треки из поиска.';
+    if(!previewMode) musicQueue=tracks;
+  }
+  async function playTrack(i){
+    if(!apiToken)return; const t=musicQueue[i];if(!t)return;previewMode=false;musicIndex=i;
+    try{const x=await apiCall('/api/music/ticket',{id:t.id});const a=document.getElementById('musicAudio');a.src=new URL(x.url,API_BASE||location.href).href;a.load();await a.play();document.getElementById('nowTitle').textContent=t.title||L.nothingPlaying;document.getElementById('nowArtist').textContent=t.performer||t.playlist||'';document.getElementById('playerStatus').textContent=(lang==='en'?'Playing from your private library':'Воспроизведение из личной медиатеки');}
+    catch(e){alert(lang==='en'?'This track could not be played.':'Не удалось воспроизвести трек.');}
+  }
+  function exitPreview(){if(previewMode){previewMode=false;musicQueue=collectTracks();musicIndex=-1;}}
+  document.getElementById('prevTrack').onclick=()=>{exitPreview();if(musicQueue.length)playTrack((musicIndex-1+musicQueue.length)%musicQueue.length);};
+  document.getElementById('nextTrack').onclick=()=>{exitPreview();if(musicQueue.length)playTrack((musicIndex+1)%musicQueue.length);};
+  document.getElementById('shuffleTrack').onclick=()=>{exitPreview();if(musicQueue.length)playTrack(Math.floor(Math.random()*musicQueue.length));};
+  document.getElementById('musicAudio').addEventListener('ended',()=>{if(previewMode){previewMode=false;musicQueue=collectTracks();musicIndex=-1;document.getElementById('nowTitle').textContent=L.nothingPlaying;document.getElementById('nowArtist').textContent=L.chooseTrack;document.getElementById('playerStatus').textContent=L.chooseTrack;return;}if(musicQueue.length)playTrack((musicIndex+1)%musicQueue.length);});
+  document.getElementById('musicAudio').addEventListener('error',()=>{if(previewMode){previewMode=false;musicQueue=collectTracks();musicIndex=-1;}document.getElementById('playerStatus').textContent=lang==='en'?'Playback unavailable. Try another track.':'Воспроизведение недоступно. Попробуйте другой трек.';});
+  document.getElementById('musicUploadBtn').onclick=async()=>{
+    const file=document.getElementById('musicUploadFile').files[0], playlist_id=Number(document.getElementById('musicUploadPlaylist').value);
+    if(!file||!playlist_id){alert(lang==='en'?'Choose an audio file and a playlist.':'Выберите аудиофайл и плейлист.');return;}
+    if(file.size>12*1024*1024){alert(lang==='en'?'The file must be 12 MB or smaller.':'Размер файла не должен превышать 12 МБ.');return;}
+    const reader=new FileReader();reader.onload=async()=>{try{const content=String(reader.result).split(',')[1]||'';const result=await apiCall('/api/music/upload',{playlist_id,filename:file.name,title:file.name.replace(/\.[^.]+$/,''),content});alert(result.duplicate?(lang==='en'?'This track is already in your collection.':'Этот трек уже есть в коллекции.'):(lang==='en'?'Track added to your collection.':'Трек добавлен в коллекцию.'));document.getElementById('musicUploadFile').value='';await refreshAppState();}catch(e){alert(lang==='en'?'Could not upload this audio file.':'Не удалось загрузить аудиофайл.');}};reader.onerror=()=>alert(lang==='en'?'Could not read this file.':'Не удалось прочитать файл.');reader.readAsDataURL(file);
+  };
+  document.getElementById('musicSearch').onclick=async()=>{const query=document.getElementById('musicQuery').value.trim();if(query.length<2)return;const box=document.getElementById('musicResults');box.textContent=lang==='en'?'Searching…':'Поиск…';try{const r=await apiCall('/api/music/search',{query});box.innerHTML='';(r.results||[]).forEach(x=>{const el=document.createElement('div');el.className='library-item';const m=document.createElement('div');m.className='lib-main';const t=document.createElement('div');t.className='lib-title';t.textContent=x.title;const d=document.createElement('div');d.className='lib-sub';d.textContent=[x.artist,x.duration?Math.floor(x.duration/60)+':'+String(x.duration%60).padStart(2,'0'):'',x.source].filter(Boolean).join(' · ');m.append(t,d);const b=document.createElement('button');b.className='btn small ghost';b.textContent='▶';b.title=lang==='en'?'Play preview':'Прослушать';b.onclick=async()=>{try{const stream=await apiCall('/api/music/resolve',{id:x.id});previewMode=true;musicQueue=[];musicIndex=-1;const a=document.getElementById('musicAudio');a.src=new URL(stream.url,API_BASE||location.href).href;a.load();await a.play();document.getElementById('nowTitle').textContent=stream.title;document.getElementById('nowArtist').textContent=stream.artist||'YouTube';document.getElementById('playerStatus').textContent=(lang==='en'?'Streaming search result':'Воспроизведение результата поиска');}catch(e){previewMode=false;musicQueue=collectTracks();musicIndex=-1;alert(lang==='en'?'Could not stream this result.':'Не удалось воспроизвести результат.');}};const save=document.createElement('button');save.className='btn small ghost';save.textContent=L.saveTrack;save.onclick=async()=>{const pls=apiState.playlists||[];const selected=Number(document.getElementById('musicUploadPlaylist').value);if(!pls.length||!selected){alert(lang==='en'?'Create a playlist first.':'Сначала создайте плейлист.');return;}try{const saved=await apiCall('/api/music/save',{video_id:x.id,playlist_id:selected,title:x.title,artist:x.artist,duration:x.duration||0});alert(saved.duplicate?(lang==='en'?'Already in this playlist.':'Уже есть в этом плейлисте.'):(lang==='en'?'Added to playlist.':'Добавлено в плейлист.'));await refreshAppState();}catch(e){alert(lang==='en'?'Could not save this track.':'Не удалось сохранить трек.');}};const open=document.createElement('button');open.className='btn small ghost';open.textContent='↗';open.onclick=()=>window.open(x.url,'_blank','noopener');el.append(m,b,save,open);box.append(el);});if(!box.children.length)box.textContent=lang==='en'?'No results.':'Ничего не найдено.';}catch(e){box.textContent=lang==='en'?'Music search is temporarily unavailable.':'Поиск музыки временно недоступен.';}};
+  document.getElementById('musicQuery').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('musicSearch').click();});
+  document.getElementById('logoutBtn').onclick=async()=>{if(!confirm(lang==='en'?'Sign out of this device?':'Выйти из аккаунта на этом устройстве?'))return;try{if(apiToken)await apiCall('/api/auth/logout',{});}catch(e){}apiToken='';apiState=null;contactAvatarUrls.forEach(url=>{if(url)URL.revokeObjectURL(url);});contactAvatarUrls.clear();contactAvatarTried.clear();document.getElementById('musicAudio').pause();document.getElementById('musicAudio').removeAttribute('src');showLogin();};
+  const payModeSelect=document.getElementById('payMode'), payTargetsInput=document.getElementById('payTargets');
+  payModeSelect.addEventListener('change',()=>{payTargetsInput.disabled=payModeSelect.value==='self';if(payTargetsInput.disabled)payTargetsInput.value='';});
+  payModeSelect.dispatchEvent(new Event('change'));
+  function paymentDetails(basePlan){
+    const mode=document.getElementById('payMode').value;
+    const raw=document.getElementById('payTargets').value.trim();
+    const targets=(mode==='self'||!raw)?[]:raw.split(/[\s,;]+/).filter(Boolean).map(x=>/^\d+$/.test(x)?Number(x):NaN);
+    if(targets.some(x=>!Number.isSafeInteger(x)||x<=0)){alert(lang==='en'?'Enter valid numeric Telegram IDs.':'Укажи корректные числовые Telegram ID.');return null;}
+    if(mode==='friend'&&targets.length!==1){alert(lang==='en'?'Enter exactly one recipient ID.':'Укажи ровно один ID получателя.');return null;}
+    if(mode==='family'&&targets.length>2){alert(lang==='en'?'A family plan accepts up to two additional IDs.':'Семейный тариф допускает не более двух дополнительных ID.');return null;}
+    if(mode==='gfamily'&&(targets.length<1||targets.length>3)){alert(lang==='en'?'Enter 1–3 recipient IDs.':'Укажи от 1 до 3 ID получателей.');return null;}
+    const plan=(mode==='family'||mode==='gfamily')?({d10:'fd10',d30:'fd30',life:'flife'}[basePlan]):basePlan;
+    return {plan,mode,targets};
+  }
+  document.querySelectorAll('[data-pay-plan]').forEach(b=>b.onclick=async()=>{const purchase=paymentDetails(b.dataset.payPlan);if(!purchase)return;try{const r=await apiCall('/api/payments/stars',purchase);if(IN_TG&&tg.openInvoice)tg.openInvoice(r.url,status=>{if(status==='paid'){refreshAppState().catch(()=>{});alert(lang==='en'?'Payment confirmed.':'Оплата подтверждена.');}else if(status==='failed'){alert(lang==='en'?'Payment failed.':'Оплата не прошла.');}});else window.open(r.url,'_blank','noopener');}catch(e){alert(lang==='en'?'Could not create a Stars invoice.':'Не удалось создать счёт Stars.');}});
+  if(IN_TG){document.querySelectorAll('[data-ton-plan]').forEach(b=>b.hidden=true);document.getElementById('tonTelegramNote').hidden=false;}
+  document.querySelectorAll('[data-ton-plan]').forEach(b=>b.onclick=async()=>{const purchase=paymentDetails(b.dataset.tonPlan);if(!purchase)return;try{const r=await apiCall('/api/payments/ton',purchase);document.getElementById('tonPaymentInfo').textContent=(lang==='en'?'Transfer ':'Переведите ')+r.amount+' TON · '+(lang==='en'?'Memo ':'Комментарий ')+r.comment;const link=document.createElement('a');link.href=r.url;link.textContent=lang==='en'?'Open Tonkeeper':'Открыть Tonkeeper';link.style.color='var(--red)';link.style.display='block';link.style.marginTop='8px';const box=document.getElementById('tonPaymentInfo');box.appendChild(document.createElement('br'));box.appendChild(link);}catch(e){alert(lang==='en'?'TON checkout is not configured on the server.':'Оплата TON не настроена на сервере.');}});
+  // Load the verified Telegram identity. Query-string IDs/names are never treated as authentication.
+  if (API_BASE && IN_TG && tg.initData) {
+    apiLogin(tg.initData).then(refreshAppState).catch(()=>showLogin());
+  } else if (API_BASE && !IN_TG) {
+    const box=document.createElement('div');box.id='loginBox';box.className='card';box.innerHTML='<div class="title s">'+L.loginTitle+'</div><div class="desc">'+L.loginHint+'</div><div id="telegramLoginWidget"></div>';
+    document.querySelector('#tab-home').prepend(box);
+    const script=document.createElement('script');script.async=true;script.src='https://telegram.org/js/telegram-widget.js?22';
+    script.setAttribute('data-telegram-login',BOT);script.setAttribute('data-size','large');script.setAttribute('data-userpic','true');script.setAttribute('data-request-access','write');script.setAttribute('data-onauth','onTelegramAuth(user)');
+    document.getElementById('telegramLoginWidget').append(script);
+  } else if (!IN_TG) { showLogin(); }
+  if (API_BASE) refreshTimer=setInterval(()=>{if(apiToken)refreshAppState().catch(()=>{});},15000);
+  // Contact photos are fetched once per page session and reused after list re-renders.
+  const contactAvatarUrls = new Map(), contactAvatarTried = new Set();
+  function applyContactAvatar(uid, url) {
+    if(!url) return;
+    document.querySelectorAll('[data-contact-avatar="'+uid+'"]').forEach(el=>{
+      if(el.querySelector('img')) return;
+      el.textContent='';const im=document.createElement('img');im.alt='';im.loading='lazy';
+      im.onerror=()=>{el.textContent=(el.dataset.name||'•').charAt(0).toUpperCase();};im.src=url;el.append(im);
+    });
+  }
+  async function loadContactAvatars() {
+    if(!apiToken || !API_BASE) return;
+    await Promise.all(CHATS.map(async c=>{
+      const uid=Number(c.uid);if(!Number.isSafeInteger(uid)||uid<=0)return;
+      if(contactAvatarUrls.has(uid)){applyContactAvatar(uid,contactAvatarUrls.get(uid));return;}
+      if(contactAvatarTried.has(uid))return;contactAvatarTried.add(uid);
+      try{
+        const r=await fetch(API_BASE+'/api/avatar?id='+encodeURIComponent(uid),{headers:{'Authorization':'Bearer '+apiToken},cache:'force-cache'});
+        if(!r.ok){contactAvatarUrls.set(uid,null);return;}
+        const blob=await r.blob();if(!blob.type.startsWith('image/')){contactAvatarUrls.set(uid,null);return;}
+        const url=URL.createObjectURL(blob);contactAvatarUrls.set(uid,url);applyContactAvatar(uid,url);
+      }catch(e){contactAvatarTried.delete(uid);}
+    }));
+  }
+  if (API_BASE && IN_TG && tg.initData) setTimeout(loadContactAvatars,1200);
+</script>
+</body>
+</html>
