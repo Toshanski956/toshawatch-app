@@ -7,14 +7,29 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #0b0b0d; --card: #15161a; --line: #26282e; --text: #f3f4f6; --muted: #8b8f99;
-    --accent: #22c3e6; --accent-text: #05161b; --ghost: #1f2127; --danger: #e5484d;
+    --bg: #0b0b0d; --text: #f3f4f6; --muted: #9aa0ab; --line: rgba(255,255,255,.12);
+    --accent: #4fd1ee; --accent-text: #04141a; --ghost: rgba(255,255,255,.08); --danger: #ef5b5f;
+    --r: 12px;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg); color: var(--text); padding-bottom: 92px;
+    margin: 0; min-height: 100vh; padding-bottom: 96px; color: var(--text);
+    font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+    /* фон: цветные пятна; если рядом лежит файл bg.jpg, он подставится сам */
+    background:
+      radial-gradient(circle at 15% 5%, rgba(79,209,238,.28), transparent 45%),
+      radial-gradient(circle at 92% 60%, rgba(139,92,246,.26), transparent 50%),
+      url('bg.jpg') center / cover fixed no-repeat,
+      var(--bg);
     -webkit-tap-highlight-color: transparent;
+  }
+  /* liquid glass: полупрозрачная панель с размытием фона и бликом сверху */
+  .glass, .card, .plan, .bottom {
+    background: linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.05));
+    border: 1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.05), 0 12px 32px rgba(0,0,0,.35);
   }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 8px; }
   .hi { font-size: 22px; font-weight: 700; }
@@ -24,43 +39,44 @@
     background: linear-gradient(135deg, #22c3e6, #6366f1);
     display: grid; place-items: center; font-weight: 700; font-size: 18px;
   }
+  .avatar.sm { width: 40px; height: 40px; font-size: 16px; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
   .tab { display: none; padding: 8px 16px 16px; }
   .tab.active { display: block; }
-  h3 { font-size: 16px; margin: 20px 0 10px; font-weight: 600; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 16px; margin-bottom: 12px;
+  h3 { font-size: 15px; margin: 20px 4px 10px; font-weight: 600; color: #d6dbe2; }
+  .card { position: relative; border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+  .card::after {               /* блик поверх стекла, не перехватывает нажатия */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(120deg, rgba(255,255,255,.14), transparent 38%);
   }
-  .hero { background: linear-gradient(160deg, #0e3440 0%, #0b1f26 60%, #15161a 100%); border-color: #1d4a57; }
+  .hero { background: linear-gradient(160deg, rgba(79,209,238,.30), rgba(99,102,241,.14) 60%, rgba(255,255,255,.04)); }
   .title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
   .title.s { font-size: 17px; }
-  .desc { font-size: 14px; color: #b8c4cc; margin-bottom: 12px; }
+  .desc { font-size: 14px; color: #d3dae2; margin-bottom: 12px; }
   .muted { color: var(--muted); font-size: 14px; }
   .btn {
-    width: 100%; border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 600;
+    width: 100%; border: 0; border-radius: var(--r); padding: 13px; font-size: 16px; font-weight: 600;
     background: var(--accent); color: var(--accent-text); cursor: pointer; margin-top: 8px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
   }
-  .btn.ghost { background: var(--ghost); color: var(--text); }
+  .btn:active { opacity: .75; }
+  .btn.ghost { background: rgba(255,255,255,.12); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
   .btn.danger { background: var(--danger); color: #fff; }
   .btn.small { width: auto; padding: 9px 12px; font-size: 14px; margin-top: 0; }
-  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .btns .btn { flex: 1; }
   input.text {
-    width: 100%; padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line);
-    background: #0f1013; color: var(--text); font-size: 16px; text-transform: uppercase;
+    width: 100%; padding: 13px 14px; border-radius: var(--r); border: 1px solid var(--line);
+    background: rgba(0,0,0,.25); color: var(--text); font-size: 16px; text-transform: uppercase;
   }
   .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .plan {
-    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 14px 10px; text-align: center;
-  }
+  .plan { border-radius: 16px; padding: 14px 10px; text-align: center; }
   .plan .name { font-size: 13px; color: var(--muted); }
   .plan .price { font-size: 20px; font-weight: 700; margin: 6px 0 2px; }
   .plan .unit { font-size: 12px; color: var(--muted); }
   .row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; gap: 12px;
   }
   .row:last-child { border-bottom: 0; }
   .label { color: var(--muted); }
@@ -69,36 +85,27 @@
     width: 32px; height: 32px; border-radius: 10px; background: var(--ghost);
     display: grid; place-items: center; font-weight: 700; flex: none;
   }
-  .rev-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .rev-avg { font-size: 22px; font-weight: 700; }
+  .rev-avg { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
   .rev-avg small { font-size: 13px; color: var(--muted); font-weight: 400; }
   .rev-item { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .rev-item .who2 { font-weight: 600; }
-  .rev-item .c { color: #b8c4cc; margin-top: 4px; }
-  .person { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
-  .person:first-child { border-top: 0; }
-  .person .info { flex: 1; min-width: 0; }
-  .person .pname { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .person .psub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .badge { font-size: 11px; color: var(--danger); margin-left: 6px; }
-  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; background: var(--card);
-    border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
-  .seg button {
-    border: 0; background: none; color: var(--muted); padding: 10px 6px; border-radius: 10px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
+  .rev-item .c { color: #d3dae2; margin-top: 4px; }
+  /* карточка человека: как в боте */
+  .pc-head { display: flex; gap: 12px; align-items: center; }
+  .pc-title { flex: 1; min-width: 0; }
+  .pname { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .psub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .tag {
+    font-size: 11px; color: #fff; background: var(--danger); border-radius: 8px; padding: 3px 7px; flex: none;
   }
-  .seg button.active { background: var(--ghost); color: var(--text); }
-  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-  .cats button {
-    border: 1px solid var(--line); background: var(--card); color: var(--text);
-    padding: 14px 10px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer;
-  }
-  .cats button.wide { grid-column: 1 / -1; }
-  .cmdtext { font-size: 15px; line-height: 1.55; }
-  .cmdtext code { color: var(--accent); font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+  .pc-rows { margin-top: 10px; }
+  .pc-rows .row { padding: 8px 0; font-size: 14px; }
+  .pc-rows .row span:last-child { text-align: right; }
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 4px 0; }
+  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
   .switch { position: relative; width: 46px; height: 28px; flex: none; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .switch span { position: absolute; inset: 0; background: #2b2e36; border-radius: 28px; transition: .2s; }
+  .switch span { position: absolute; inset: 0; background: rgba(255,255,255,.14); border-radius: 28px; transition: .2s; }
   .switch span::before {
     content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
     background: #fff; border-radius: 50%; transition: .2s;
@@ -106,17 +113,50 @@
   .switch input:checked + span { background: var(--accent); }
   .switch input:checked + span::before { transform: translateX(18px); }
   .bottom {
-    position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr);
-    background: #0f1013; border-top: 1px solid var(--line);
-    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    position: fixed; left: 0; right: 0; bottom: 10px; margin: 0 10px; border-radius: 22px;
+    display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(18,20,26,.55);
   }
   .bottom button {
     background: none; border: 0; color: var(--muted); display: flex; flex-direction: column;
-    align-items: center; gap: 4px; font-size: 12px; cursor: pointer;
+    align-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 6px 0; border-radius: 14px;
   }
   .bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-  .bottom button.active { color: var(--text); }
+  .bottom button.active { color: var(--text); background: rgba(255,255,255,.1); }
   .bottom button.active svg { stroke: var(--accent); }
+
+  /* ---- анимации ---- */
+  .tab.active { animation: tabIn .38s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+  .tab.active .card { animation: cardIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .top, .tab { position: relative; z-index: 1; }
+  .bottom { z-index: 2; }
+  .btn, .bottom button, .switch span, .switch span::before, .plan {
+    transition: background-color .25s ease, color .25s ease, transform .15s cubic-bezier(.2,.8,.2,1), opacity .2s ease, box-shadow .25s ease;
+  }
+  .btn:active { transform: scale(.96); opacity: 1; }
+  .btn, .bottom button { position: relative; overflow: hidden; }
+  .switch span::before { transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .25s ease; }
+  .switch:active span::before { width: 26px; }
+  .switch input:checked:active + span::before { transform: translateX(14px); }
+  .bottom button svg { transition: transform .3s cubic-bezier(.34,1.56,.64,1), stroke .25s ease; }
+  .bottom button.active svg { transform: scale(1.12) translateY(-1px); }
+  .bottom button:active svg { transform: scale(.9); }
+  .plan:active { transform: scale(.97); }
+  .ripple {
+    position: absolute; border-radius: 50%; background: rgba(255,255,255,.45);
+    transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none;
+  }
+  @keyframes ripple { to { transform: scale(2.4); opacity: 0; } }
+  .sel {
+    background: rgba(0,0,0,.3); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; font-size: 15px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -134,14 +174,21 @@
   <div class="card hero" id="hero"></div>
 
   <div class="card">
+    <div class="row" style="border:0; padding:0">
+      <div>
+        <div class="title s" data-i18n="winterTitle"></div>
+        <div class="desc" style="margin:4px 0 0" data-i18n="winterDesc"></div>
+      </div>
+      <label class="switch"><input type="checkbox" id="winter"><span></span></label>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="title s" data-i18n="promoTitle"></div>
     <div class="desc" data-i18n="promoDesc"></div>
     <input class="text" id="promoCode" maxlength="40" autocomplete="off">
     <button class="btn" id="promoBtn" data-i18n="promoBtn"></button>
   </div>
-
-  <h3 data-i18n="people"></h3>
-  <div class="card" id="people"></div>
 
   <h3 data-i18n="reviews"></h3>
   <div class="card" id="reviews"></div>
@@ -175,13 +222,13 @@
     <div class="desc" data-i18n="giftDesc"></div>
     <button class="btn ghost" id="giftBtn" data-i18n="buyGift"></button>
   </div>
-  <div class="hint muted" data-i18n="payText"></div>
+  <div class="hint" data-i18n="payText"></div>
 </section>
 
-<!-- Команды -->
-<section class="tab" id="tab-cmd">
-  <div class="seg" id="cmdSeg"></div>
-  <div class="card" id="cmdBody" style="margin-top:12px"></div>
+<!-- Чаты: карточки людей -->
+<section class="tab" id="tab-chats">
+  <div class="hint" style="margin:0 4px 10px" data-i18n="chatsHint"></div>
+  <div id="chats"></div>
 </section>
 
 <!-- Профиль -->
@@ -195,6 +242,11 @@
   </div>
   <h3 data-i18n="settings"></h3>
   <div class="card" id="settings"></div>
+  <h3 data-i18n="quietTitle"></h3>
+  <div class="card">
+    <div class="row"><span data-i18n="quietFrom"></span><select class="sel" id="qf"></select></div>
+    <div class="row"><span data-i18n="quietTo"></span><select class="sel" id="qt"></select></div>
+  </div>
   <button class="btn" id="saveBtn" data-i18n="save"></button>
 </section>
 
@@ -207,9 +259,9 @@
     <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
     <span data-i18n="navSub"></span>
   </button>
-  <button data-tab="tab-cmd">
-    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-    <span data-i18n="navCmd"></span>
+  <button data-tab="tab-chats">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>
+    <span data-i18n="navChats"></span>
   </button>
   <button data-tab="tab-profile">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
@@ -228,6 +280,25 @@
   const reg = q.get('reg') === '1';
   const active = q.get('act') === '1';
   const subStatus = q.get('sst') || '';
+  const quietFrom = Math.min(23, Math.max(0, parseInt(q.get('qf') || '0', 10) || 0));
+  const quietTo = Math.min(23, Math.max(0, parseInt(q.get('qt') || '8', 10) || 0));
+
+  // Лёгкая вибрация в Telegram при нажатии (если поддерживается)
+  const haptic = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.btn, .bottom button');
+    if (!b) return;
+    haptic();
+    const r = document.createElement('span');
+    const rect = b.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    r.className = 'ripple';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    b.append(r);
+    setTimeout(() => r.remove(), 600);
+  });
 
   // Параметр d: base64url(JSON) с ценами, людьми и отзывами
   function decodeD(s) {
@@ -242,9 +313,13 @@
   const D = decodeD(q.get('d'));
   const PL = D.pl || {};
   const FAM = D.fam || {};
-  const PEOPLE = D.people || [];
   const REV = D.reviews || { avg: 0, n: 0, items: [] };
   const IS_ADMIN = D.adm === 1;
+  // Люди: [id, имя, юзернейм, мут, блок, сообщений, с какого дня бот видит, год регистрации, заметка]
+  const CHATS = (D.people || []).map(p => ({
+    uid: p[0], name: p[1] || '', uname: p[2] || '', muted: !!p[3], blocked: !!p[4],
+    msgs: p[5] || 0, seen: p[6] || '', regY: p[7] || '', note: p[8] || ''
+  }));
 
   // Имя и ID: из Telegram, а если их нет, то из адреса (их передаёт бот)
   const tgUser = (tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
@@ -256,16 +331,16 @@
     photo: tgUser.photo_url || ''
   };
 
-  // Разделы справки: тексты из help2.py (подставляются при сборке)
-  const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеком", "rows": [[{"key": "c_day", "label": "☀️ Повседневные", "text": "<b>Повседневные<\/b>\n\n<code>/pin<\/code>, <code>/unpin<\/code> — ответом на сообщение: закрепить и открепить\n<code>/circle<\/code> — ответом на видео: сделать кружок прямо в чате\n<code>/tr_en текст<\/code> — переведу и заменю твоё сообщение (en, ru, de, fr, es, ja и любой другой язык)\n<code>/tr_ru ответом на чужое сообщение<\/code> — пришлю перевод сюда\n<code>/langs<\/code> — языки\n<code>/sum<\/code> — подробный отчёт по последним 50 сообщениям, включая гс и кружки (через Groq); ответом на сообщение — пересказ только его\n<code>/note текст<\/code> — заметка в карточке («не отвечать до пятницы»)\n<code>/note @юзер текст<\/code> — заметка любому человеку, даже не из этого чата\n<code>/find слово<\/code> — поиск по истории этого чата\n<code>/suggest<\/code> (или <code>/reply<\/code>) — 3 варианта ответа (AI), можно ответом на сообщение\n<code>/ask вопрос<\/code> (или <code>/ai<\/code>) — спросить AI по этой переписке"}, {"key": "c_guard", "label": "🛡 Защитные", "text": "<b>Защитные<\/b>\n\n<code>/mute<\/code> — замутить, всё, что он пишет, удаляется\n<code>/a_mute 17:00-18:00<\/code> — авто-мут, <code>/a_mute_off<\/code> — выключить\n<code>/tapping<\/code> — «печатает», <code>/tapping_off<\/code> — выключить\n<code>/voice<\/code> — «записывает гс», <code>/voice_off<\/code> — выключить\n<code>/video<\/code> — «записывает кружок», <code>/video_off<\/code> — выключить\n<code>/unmute<\/code> — снять мут\n<code>/card<\/code> — карточка человека (придёт сюда)\n<code>/save<\/code> — ответом на фото, видео, гс, кружок или одноразовое медиа: копия сюда\n<code>/export<\/code> — экспорт переписки с человеком в .txt\n<code>/wait 30м<\/code> или <code>/wait 2ч<\/code> — напомни, если не ответит\n<code>/wait_off<\/code> — отменить ожидание\n<code>/tpl имя<\/code> — отправить шаблон ответа ({name} = имя собеседника)"}], [{"key": "c_troll", "label": "🤡 Тролль", "text": "<b>Тролль<\/b>\n\n<code>/spam текст 5<\/code> — отправить сообщение несколько раз (до 100, пауза ~0.3 сек, раз в минуту)\n<code>/echo<\/code> — повторять сообщения собеседника от твоего имени; <code>/echo_off<\/code> — выключить\n<code>/cat<\/code> — прислать случайного котика с подписью «Держи котика!🐱»\n<code>/ghost текст<\/code> — сообщение мелькнет у собеседника и удалится (лимит 10/сутки). Нужно право удалять сообщения"}]]}, "bot": {"label": "🤖 Команды с ботом", "rows": [[{"key": "b_day", "label": "☀️ Повседневные", "text": "<b>Повседневные<\/b>\n\n<code>/cabinet<\/code> — личный кабинет с кнопками\n<code>/settings<\/code> — настройки (в т.ч. ежедневный дайджест)\n<code>/away<\/code> — автоответчик, <code>/awaytext<\/code> текст — текст ответа\n<code>/tr_en текст<\/code> — перевод на любой язык (<code>/tr_en<\/code>, <code>/tr_ru<\/code>, <code>/tr_de<\/code> и т.д.), <code>/langs<\/code> — языки\n<code>/circle<\/code> — видео в кружок: ответь <code>/circle<\/code> на видео или пришли видео с подписью <code>/circle<\/code>\n<code>/note @юзер или ID текст<\/code> — заметка в карточке человека\n<code>/remind 30м текст<\/code>, <code>/remind 18:00 текст<\/code> или <code>/remind 07.12.2026 18:00 текст<\/code> — напоминание (время по твоему часовому поясу)\n<code>/remind_week<\/code> — напоминания на несколько дней: первая строка дата, ниже строки «ЧЧ:ММ текст»\n<code>/remind_list<\/code> — активные напоминания\n<code>/remind_del ID<\/code> — удалить одно, <code>/remind_del<\/code> all — удалить все\n<code>/sum @юзер или ID<\/code> — сводка по последним 50 сообщениям с человеком, как в чате\n<code>/find слово<\/code> — поиск по всей истории; <code>/find @юзер слово<\/code> — только с этим человеком\n<code>/ask вопрос<\/code> (или <code>/ai<\/code>) — спросить AI; ответом на сообщение — с учётом него\n<code>/suggest<\/code> — пиши в чате с человеком (3 варианта ответа AI)\n<code>/digest<\/code> — сводка за сутки; авто: /settings → Ежедневный дайджест\n<code>/auto<\/code> — статус авто-режимов\n<code>/autosuggest on|off<\/code> — авто-подсказки, когда тебя нет в сети\n<code>/autonote on|off<\/code> — авто-заметки в карточку собеседника\n<code>/autotr on|off<\/code> — авто-перевод входящих на другой язык\n<code>/tpl<\/code> — шаблоны ответов; <code>/tpl add имя текст<\/code>, <code>/tpl del имя<\/code>\n<code>/wait_list<\/code> — кого жду ответа; <code>/wait_off<\/code> — сбросить все ожидания"}, {"key": "b_guard", "label": "🛡 Защитные", "text": "<b>Защитные<\/b>\n\n<code>/card @юзер или ID<\/code> — карточка\n<code>/mute @юзер или ID<\/code>, <code>/unmute<\/code>, <code>/mutes<\/code> — муты\n<code>/a_mute ID 17:00-18:00<\/code> — авто-мут, <code>/a_mute_off ID<\/code> — выключить\n<code>/tapping ID<\/code> — «печатает», <code>/tapping_off ID<\/code> — выключить\n<code>/voice ID<\/code> — «записывает гс», <code>/voice_off ID<\/code> — выключить\n<code>/video ID<\/code> — «записывает кружок», <code>/video_off ID<\/code> — выключить\n<code>/saved<\/code> — последние файлы"}], [{"key": "b_tech", "label": "🔧 Технические", "text": "<b>Технические<\/b>\n\n<code>/menu<\/code> — главное меню бота\n<code>/settings<\/code> — настройки\n<code>/status<\/code> — права\n<code>/clean<\/code> — очистка файлов и текста, <code>/clean<\/code> — во всех чатах\n<code>/tz +5<\/code> — часовой пояс относительно МСК\n<code>/lang<\/code> — язык / language\nВ <code>/settings<\/code> также: ежедневный дайджест, авто-подсказки, авто-заметки, авто-перевод\nВ <code>/settings<\/code>: фильтр коротких удалений, фильтр мелких правок, тихие часы 00–08, умные удаления"}, {"key": "b_sub", "label": "💎 Подписка", "text": "<b>Подписка<\/b>\n\n<code>/sub<\/code> — подписка и оплата (для себя, семейная или для друга)\n<code>/family<\/code> — семейная подписка: участники (для владельца 1+2)\n<code>/family_add ID<\/code> — добавить участника, если есть место\n<code>/family_del ID<\/code> — удалить участника\n<code>/promo КОД<\/code> — активировать промокод"}], [{"key": "b_media", "label": "🎵 Музыка и видео", "text": "<b>Музыка и видео<\/b>\n\n<code>/dl ссылка<\/code> — скачать видео или картинку. Или просто пришли ссылку.\n<code>/mp3 ссылка<\/code> — только звук\n<code>/search название автор<\/code> — найти музыку на YouTube и скачать как MP3\n<code>/create Название<\/code> — создать плейлист\n<code>/playlists<\/code> — мои плейлисты"}]]}, "adm": {"label": "🛠 Админ-команды", "rows": [[{"key": "a_subs", "label": "💎 Подписки", "text": "<b>Подписки<\/b>\n\n<code>/give ID 10<\/code> — выдать подписку на 10 дней (любое число дней)\n<code>/give ID forever<\/code> — выдать навсегда\n<code>/give_family ID ID ID ДНИ<\/code> — выдать семейную подписку (до 3 человек)\n<code>/give_family 111,222,333 forever<\/code> — навсегда\n<code>/revoke ID<\/code> — снять подписку\n<code>/subs<\/code> — подписчики и сумма оплат Stars"}, {"key": "a_promo", "label": "🎟 Промокоды", "text": "<b>Промокоды<\/b>\n\n<code>/promo_create<\/code> КОД ДНИ АКТИВАЦИИ (-1 = безлимит)\n<code>/promo_list<\/code> — список\n<code>/promo_info КОД<\/code> — кто активировал\n<code>/promo_del КОД<\/code> — удалить"}], [{"key": "a_access", "label": "🔓 Доступ", "text": "<b>Доступ<\/b>\n\n<code>/allow ID<\/code> — бесплатный доступ без подписки\n<code>/disallow ID<\/code> — убрать бесплатный доступ"}, {"key": "a_misc", "label": "🧰 Прочее", "text": "<b>Прочее<\/b>\n\n<code>/stats<\/code> — подключения, сообщения в базе, размер файлов\n<code>/admhelp<\/code> — эта справка"}], [{"key": "a_restrict", "label": "🚫 Ограничения", "text": "<b>Ограничения<\/b>\n\n<code>/block ID ПРИЧИНА<\/code> — заблокировать пользователя навсегда\n<code>/unblock ID<\/code> — снять блокировку\nВ карточке человека: кнопки «Блок» / «Вернуть»"}, {"key": "a_all", "label": "📣 Рассылка", "text": "<b>Рассылка<\/b>\n\n<code>/all текст<\/code> — отправить сообщение всем пользователям бота"}]]}}, "en": {"chat": {"label": "💬 Commands with a person", "rows": [[{"key": "c_day", "label": "☀️ Everyday", "text": "<b>Everyday<\/b>\n\n<code>/pin<\/code>, <code>/unpin<\/code> — as a reply to a message: pin and unpin\n<code>/circle<\/code> — as a reply to a video: make a video note right in the chat\n<code>/tr_en text<\/code> — I will translate and replace your message (en, ru, de, fr, es, ja or any other language)\n<code>/tr_ru as a reply to someone else's message<\/code> — I will send the translation here\n<code>/langs<\/code> — languages\n<code>/sum<\/code> — detailed report on the last 50 messages, including voice messages and circles (via Groq); as a reply to a message: a retelling of only that one\n<code>/note text<\/code> — note on the person's card («do not reply until Friday»)\n<code>/note @user text<\/code> — a note for any person, even not from this chat\n<code>/find word<\/code> — search this chat history\n<code>/suggest<\/code> (or <code>/reply<\/code>) — 3 AI reply options, can be a reply to a message\n<code>/ask question<\/code> (or <code>/ai<\/code>) — ask AI about this conversation"}, {"key": "c_guard", "label": "🛡 Protection", "text": "<b>Protection<\/b>\n\n<code>/mute<\/code> — mute: everything they write gets deleted\n<code>/a_mute 17:00-18:00<\/code> — auto-mute, <code>/a_mute_off<\/code> — turn off\n<code>/tapping<\/code> — shows «typing», <code>/tapping_off<\/code> — turn off\n<code>/voice<\/code> — shows «recording voice», <code>/voice_off<\/code> — turn off\n<code>/video<\/code> — shows «recording video», <code>/video_off<\/code> — turn off\n<code>/unmute<\/code> — unmute\n<code>/card<\/code> — the person's card (sent here)\n<code>/save<\/code> — as a reply to a photo, video, voice message, video note or view-once media: a copy here\n<code>/export<\/code> — export the chat history with the person to a .txt file\n<code>/wait 30m<\/code> or <code>/wait 2h<\/code> — remind me if they do not reply\n<code>/wait_off<\/code> — cancel the wait\n<code>/tpl name<\/code> — send a reply template ({name} = contact name)"}], [{"key": "c_troll", "label": "🤡 Troll", "text": "<b>Troll<\/b>\n\n<code>/spam text 5<\/code> — send a message several times (up to 100, ~0.3 sec apart, once a minute)\n<code>/echo<\/code> — repeat the person's messages as you, while on; <code>/echo_off<\/code> — turn it off\n<code>/cat<\/code> — send a random cat picture with the caption «Держи котика!🐱»\n<code>/ghost text<\/code> — message flashes for the contact and is deleted (limit 10/day). Needs delete permission"}]]}, "bot": {"label": "🤖 Commands with the bot", "rows": [[{"key": "b_day", "label": "☀️ Everyday", "text": "<b>Everyday<\/b>\n\n<code>/cabinet<\/code> — personal cabinet with buttons\n<code>/settings<\/code> — settings (including daily digest)\n<code>/away<\/code> — auto-reply, <code>/awaytext<\/code> text — reply text\n<code>/tr_en text<\/code> — translation to any language (<code>/tr_en<\/code>, <code>/tr_ru<\/code>, <code>/tr_de<\/code>, etc.), <code>/langs<\/code> — languages\n<code>/circle<\/code> — video to a video note: reply <code>/circle<\/code> to a video, or send a video with the caption <code>/circle<\/code>\n<code>/note @user or ID text<\/code> — note on the person's card\n<code>/remind 30m text<\/code>, <code>/remind 18:00 text<\/code>, or <code>/remind 07.12.2026 18:00 text<\/code> — reminder (your time zone)\n<code>/remind_week<\/code> — reminders for several days: the first line is the date, below it «HH:MM text» lines\n<code>/remind_list<\/code> — active reminders\n<code>/remind_del ID<\/code> — delete one, <code>/remind_del<\/code> all — delete all\n<code>/sum @user or ID<\/code> — summary of the last 50 messages with this person, same as in the chat\n<code>/find word<\/code> — search all history; <code>/find @user word<\/code> — only with this person\n<code>/ask question<\/code> (or <code>/ai<\/code>) — ask AI; as a reply to a message — with that context\n<code>/suggest<\/code> — type it in a chat with a person (3 AI reply options)\n<code>/digest<\/code> — last 24h summary; auto: /settings → Daily digest\n<code>/auto<\/code> — auto-modes status\n<code>/autosuggest on|off<\/code> — auto reply suggestions while you are away\n<code>/autonote on|off<\/code> — auto notes on the contact card\n<code>/autotr on|off<\/code> — auto-translate incoming messages in another language\n<code>/tpl<\/code> — reply templates; <code>/tpl add name text<\/code>, <code>/tpl del name<\/code>\n<code>/wait_list<\/code> — active reply waits; <code>/wait_off<\/code> — clear all waits"}, {"key": "b_guard", "label": "🛡 Protection", "text": "<b>Protection<\/b>\n\n<code>/card @user or ID<\/code> — card\n<code>/mute @user or ID<\/code>, <code>/unmute<\/code>, <code>/mutes<\/code> — mutes\n<code>/a_mute ID 17:00-18:00<\/code> — auto-mute, <code>/a_mute_off ID<\/code> — turn off\n<code>/tapping ID<\/code> — shows «typing», <code>/tapping_off ID<\/code> — turn off\n<code>/voice ID<\/code> — shows «recording voice», <code>/voice_off ID<\/code> — turn off\n<code>/video ID<\/code> — shows «recording video», <code>/video_off ID<\/code> — turn off\n<code>/saved<\/code> — recent files"}], [{"key": "b_tech", "label": "🔧 Technical", "text": "<b>Technical<\/b>\n\n<code>/menu<\/code> — main bot menu\n<code>/settings<\/code> — settings\n<code>/status<\/code> — permissions\n<code>/clean<\/code> — clean up files and text, <code>/clean<\/code> — in all chats\n<code>/tz +5<\/code> — time zone relative to MSK\n<code>/lang<\/code> — language\nIn <code>/settings<\/code> also: daily digest, auto-suggestions, auto-notes, auto-translate\nIn <code>/settings<\/code>: filter short deletions, filter minor edits, quiet hours 00–08, smart deletions"}, {"key": "b_sub", "label": "💎 Subscription", "text": "<b>Subscription<\/b>\n\n<code>/sub<\/code> — subscription and payment (for yourself, family, or a friend)\n<code>/family<\/code> — family subscription: members (for the owner of a 1+2 family)\n<code>/family_add ID<\/code> — add a member if there is a free spot\n<code>/family_del ID<\/code> — remove a member\n<code>/promo CODE<\/code> — activate a promo code"}], [{"key": "b_media", "label": "🎵 Music and video", "text": "<b>Music and video<\/b>\n\n<code>/dl link<\/code> — download a video or picture. Or just send the link.\n<code>/mp3 link<\/code> — audio only\n<code>/search title artist<\/code> — find music on YouTube and download it as MP3\n<code>/create Name<\/code> — create a playlist\n<code>/playlists<\/code> — my playlists"}]]}, "adm": {"label": "🛠 Admin commands", "rows": [[{"key": "a_subs", "label": "💎 Subscriptions", "text": "<b>Subscriptions<\/b>\n\n<code>/give ID 10<\/code> — grant a subscription for 10 days (any number of days)\n<code>/give ID forever<\/code> — grant forever\n<code>/give_family ID ID ID DAYS<\/code> — grant a family subscription (up to 3 people)\n<code>/give_family 111,222,333 forever<\/code> — forever\n<code>/revoke ID<\/code> — remove the subscription\n<code>/subs<\/code> — subscribers and Stars payment total"}, {"key": "a_promo", "label": "🎟 Promo codes", "text": "<b>Promo codes<\/b>\n\n<code>/promo_create<\/code> CODE DAYS ACTIVATIONS (-1 = unlimited)\n<code>/promo_list<\/code> — list\n<code>/promo_info CODE<\/code> — who activated it\n<code>/promo_del CODE<\/code> — delete"}], [{"key": "a_access", "label": "🔓 Access", "text": "<b>Access<\/b>\n\n<code>/allow ID<\/code> — free access without a subscription\n<code>/disallow ID<\/code> — remove free access"}, {"key": "a_misc", "label": "🧰 Other", "text": "<b>Other<\/b>\n\n<code>/stats<\/code> — connections, messages in the database, file size\n<code>/admhelp<\/code> — this help"}], [{"key": "a_restrict", "label": "🚫 Restrictions", "text": "<b>Restrictions<\/b>\n\n<code>/block ID REASON<\/code> — permanently block a user\n<code>/unblock ID<\/code> — remove the block\nOn a person's card: «Block» / «Restore» buttons"}, {"key": "a_all", "label": "📣 Broadcast", "text": "<b>Broadcast<\/b>\n\n<code>/all text<\/code> — send a message to all bot users"}]]}}};
-
   const T = {
     ru: {
       hiName: 'Привет', guest: 'Гость',
       promoTitle: 'Промокод', promoDesc: 'Введите код, чтобы получить подписку или бонус.', promoBtn: 'Активировать',
       promoEmpty: 'Введите код.',
-      people: 'Люди', noPeople: 'Пока нет людей в списке.', card: 'Карта', mute: 'Мут', unmute: 'Снять мут',
-      muted: 'в муте', noUser: 'без юзернейма',
+      winterTitle: 'Зимний режим', winterDesc: 'Снежинки на фоне',
+      chatsHint: 'Карточка откроется в чате с ботом. Кнопки работают так же, как в боте.',
+      openCard: 'Карточка в боте', mute: 'Замутить', unmute: 'Снять мут', muted: 'в муте', noUser: 'без юзернейма',
+      regYear: 'Аккаунт создан', seenSince: 'Бот видит с', msgsSaved: 'Сообщений сохранено',
+      access: 'Доступ к боту', allowed: 'есть', limited: 'ограничен', note: 'Заметка', noPeople: 'Пока никого нет. Люди появятся, когда напишут после подключения бота.',
       reviews: 'Отзывы', reviewsAll: 'Все отзывы', reviewLeave: 'Оставить отзыв',
       noReviews: 'Пока нет отзывов', anon: 'Аноним', avgLabel: 'средняя оценка',
       howto: 'Как подключить',
@@ -286,20 +361,23 @@
       name: 'Имя', username: 'Юзернейм', uid: 'ID', regState: 'Регистрация', subState: 'Подписка',
       yes: 'Зарегистрирован', no: 'Не зарегистрирован',
       settings: 'Настройки', save: 'Сохранить',
-      back: '← К списку команд',
-      navHome: 'Главная', navSub: 'Подписка', navCmd: 'Команды', navProfile: 'Профиль',
+      quietTitle: 'Тихие часы', quietFrom: 'С', quietTo: 'До', quietSame: 'Начало и конец не могут совпадать.',
+      navHome: 'Главная', navSub: 'Подписка', navChats: 'Чаты', navProfile: 'Профиль',
       items: {
         del_notify: 'Показывать удалённые', edit_notify: 'Показывать изменённые',
         voice: 'Расшифровывать голосовые', save_media: 'Сохранять фото и медиа',
-        digest: 'Ежедневный дайджест', quiet_night: 'Тихие часы (00–08)'
+        digest: 'Ежедневный дайджест', quiet_night: 'Тихие часы'
       }
     },
     en: {
       hiName: 'Hi', guest: 'Guest',
       promoTitle: 'Promo code', promoDesc: 'Enter a code to get a subscription or a bonus.', promoBtn: 'Activate',
       promoEmpty: 'Enter a code.',
-      people: 'People', noPeople: 'No people in the list yet.', card: 'Card', mute: 'Mute', unmute: 'Unmute',
-      muted: 'muted', noUser: 'no username',
+      winterTitle: 'Winter mode', winterDesc: 'Snowflakes in the background',
+      chatsHint: 'The card opens in the chat with the bot. Buttons work the same as in the bot.',
+      openCard: 'Card in the bot', mute: 'Mute', unmute: 'Unmute', muted: 'muted', noUser: 'no username',
+      regYear: 'Account created', seenSince: 'Bot sees since', msgsSaved: 'Messages saved',
+      access: 'Bot access', allowed: 'yes', limited: 'limited', note: 'Note', noPeople: 'No one yet. People appear once they write after the bot is connected.',
       reviews: 'Reviews', reviewsAll: 'All reviews', reviewLeave: 'Leave a review',
       noReviews: 'No reviews yet', anon: 'Anonymous', avgLabel: 'average rating',
       howto: 'How to start',
@@ -320,12 +398,12 @@
       name: 'Name', username: 'Username', uid: 'ID', regState: 'Registration', subState: 'Subscription',
       yes: 'Registered', no: 'Not registered',
       settings: 'Settings', save: 'Save',
-      back: '← To the command list',
-      navHome: 'Home', navSub: 'Plan', navCmd: 'Commands', navProfile: 'Profile',
+      quietTitle: 'Quiet hours', quietFrom: 'From', quietTo: 'Until', quietSame: "Start and end can't be the same.",
+      navHome: 'Home', navSub: 'Plan', navChats: 'Chats', navProfile: 'Profile',
       items: {
         del_notify: 'Show deleted messages', edit_notify: 'Show edited messages',
         voice: 'Transcribe voice messages', save_media: 'Save photos and media',
-        digest: 'Daily digest', quiet_night: 'Quiet hours (00–08)'
+        digest: 'Daily digest', quiet_night: 'Quiet hours'
       }
     }
   };
@@ -401,33 +479,104 @@
     runCmd('/promo ' + code);
   };
 
-  // Люди: карточки с кнопками, как у человека в боте
-  const peopleBox = document.getElementById('people');
-  if (!PEOPLE.length) {
-    peopleBox.innerHTML = '<div class="muted">' + L.noPeople + '</div>';
+  // Зимний режим: снежинки на фоне. Состояние помним на этом устройстве.
+  let snowCanvas = null, snowRaf = 0, snowFlakes = [];
+  const newFlake = initial => ({
+    x: Math.random() * innerWidth, y: initial ? Math.random() * innerHeight : -10,
+    r: 1 + Math.random() * 2.6, vy: 0.4 + Math.random() * 0.9, vx: -0.3 + Math.random() * 0.6,
+    drift: Math.random() * Math.PI * 2, ds: 0.01 + Math.random() * 0.02, a: 0.5 + Math.random() * 0.5
+  });
+  function snowResize() {
+    if (!snowCanvas) return;
+    const dpr = window.devicePixelRatio || 1;
+    snowCanvas.width = innerWidth * dpr;
+    snowCanvas.height = innerHeight * dpr;
+    snowCanvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  PEOPLE.forEach(([uid, name, uname, muted]) => {
-    const card = document.createElement('div');
-    card.className = 'person';
-    const av = document.createElement('div');
-    av.className = 'avatar';
-    av.style.width = '40px';
-    av.style.height = '40px';
-    av.style.fontSize = '16px';
-    av.textContent = (name || '?').charAt(0).toUpperCase();
-    const info = document.createElement('div');
-    info.className = 'info';
-    info.innerHTML = '<div class="pname">' + escapeHtml(name || '—') +
-      (muted ? '<span class="badge">' + L.muted + '</span>' : '') + '</div>' +
-      '<div class="psub">' + (uname ? '@' + escapeHtml(uname) : L.noUser) + ' · ID ' + uid + '</div>' +
+  function snowStart() {
+    if (snowCanvas) return;
+    snowCanvas = document.createElement('canvas');
+    snowCanvas.id = 'snow';
+    document.body.prepend(snowCanvas);
+    snowResize();
+    window.addEventListener('resize', snowResize);
+    snowFlakes = Array.from({ length: 70 }, () => newFlake(true));
+    const ctx = snowCanvas.getContext('2d');
+    const frame = () => {
+      const W = innerWidth, H = innerHeight;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      for (const f of snowFlakes) {
+        f.drift += f.ds;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.drift) * 0.4;
+        if (f.y > H + 10) Object.assign(f, newFlake(false));
+        if (f.x < -10) f.x = W + 10;
+        if (f.x > W + 10) f.x = -10;
+        ctx.globalAlpha = f.a;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      snowRaf = requestAnimationFrame(frame);
+    };
+    snowRaf = requestAnimationFrame(frame);
+  }
+  function snowStop() {
+    cancelAnimationFrame(snowRaf);
+    window.removeEventListener('resize', snowResize);
+    if (snowCanvas) snowCanvas.remove();
+    snowCanvas = null;
+    snowFlakes = [];
+  }
+  const winter = document.getElementById('winter');
+  let winterOn = false;
+  try { winterOn = localStorage.getItem('tw_winter') === '1'; } catch (e) {}
+  winter.checked = winterOn;
+  if (winterOn) snowStart();
+  winter.addEventListener('change', () => {
+    haptic();
+    try { localStorage.setItem('tw_winter', winter.checked ? '1' : '0'); } catch (e) {}
+    winter.checked ? snowStart() : snowStop();
+  });
+
+  // Чаты: карточки людей, как в боте
+  const chatBox = document.getElementById('chats');
+  if (!CHATS.length) {
+    chatBox.innerHTML = '<div class="card muted">' + L.noPeople + '</div>';
+  }
+  CHATS.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    const rows = [
+      [L.uid, c.uid],
+      [L.regYear, '≈ ' + c.regY],
+      [L.seenSince, c.seen || '—'],
+      [L.msgsSaved, c.msgs],
+      [L.access, c.blocked ? L.limited : L.allowed]
+    ];
+    if (c.note) rows.push([L.note, c.note]);
+    el.innerHTML =
+      '<div class="pc-head">' +
+        '<div class="avatar sm">' + escapeHtml((c.name || '?').charAt(0).toUpperCase()) + '</div>' +
+        '<div class="pc-title"><div class="pname">' + escapeHtml(c.name || '—') + '</div>' +
+        '<div class="psub">' + (c.uname ? '@' + escapeHtml(c.uname) : L.noUser) + '</div></div>' +
+        (c.muted ? '<span class="tag">' + L.muted + '</span>' : '') +
+      '</div>' +
+      '<div class="pc-rows">' +
+        rows.map(([k, v]) => '<div class="row"><span class="label">' + k + '</span><span>' +
+          escapeHtml(v) + '</span></div>').join('') +
+      '</div>' +
       '<div class="btns">' +
-      '<button class="btn small ghost" data-act="card">' + L.card + '</button>' +
-      '<button class="btn small ' + (muted ? 'ghost' : 'danger') + '" data-act="mute">' +
-      (muted ? L.unmute : L.mute) + '</button></div>';
-    info.querySelector('[data-act="card"]').onclick = () => runCb('card:' + uid);
-    info.querySelector('[data-act="mute"]').onclick = () => runCb((muted ? 'unm:' : 'mute:') + uid);
-    card.append(av, info);
-    peopleBox.append(card);
+        '<button class="btn small ghost" data-act="card">' + L.openCard + '</button>' +
+        '<button class="btn small ' + (c.muted ? 'ghost' : 'danger') + '" data-act="mute">' +
+          (c.muted ? L.unmute : L.mute) + '</button>' +
+      '</div>';
+    el.style.animationDelay = (chatBox.children.length * 70) + 'ms';
+    el.querySelector('[data-act="card"]').onclick = () => runCb('card:' + c.uid);
+    el.querySelector('[data-act="mute"]').onclick = () => runCb((c.muted ? 'unm:' : 'mute:') + c.uid);
+    chatBox.append(el);
   });
 
   // Отзывы
@@ -435,8 +584,7 @@
   if (!REV.n) {
     rv.innerHTML = '<div class="muted">' + L.noReviews + '</div>';
   } else {
-    let html = '<div class="rev-head"><div class="rev-avg">★ ' + REV.avg +
-      ' <small>' + L.avgLabel + '</small></div></div>';
+    let html = '<div class="rev-avg">★ ' + REV.avg + ' <small>' + L.avgLabel + '</small></div>';
     (REV.items || []).forEach(([name, rating, comment]) => {
       const who = name ? escapeHtml(name) : L.anon;
       html += '<div class="rev-item"><div class="who2">' + who + ' · ★ ' + rating + '</div>' +
@@ -475,45 +623,6 @@
   document.getElementById('buyFamBtn').onclick = () => runCb('sub:selffam');
   document.getElementById('giftBtn').onclick = () => runCb('sub:giftmenu');
 
-  // Команды: блоки и разделы из справки бота
-  const blocks = CMDS[lang] || {};
-  const seg = document.getElementById('cmdSeg');
-  const body = document.getElementById('cmdBody');
-  let curBlock = null;
-
-  function showBlock(key) {
-    curBlock = key;
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.key === key));
-    const b = blocks[key];
-    body.innerHTML = '<div class="title s">' + escapeHtml(b.label) + '</div><div class="cats"></div>';
-    const cats = body.querySelector('.cats');
-    b.rows.forEach(row => row.forEach(cat => {
-      const btn = document.createElement('button');
-      btn.textContent = cat.label;
-      if (row.length === 1) btn.className = 'wide';
-      btn.onclick = () => showCat(cat);
-      cats.append(btn);
-    }));
-  }
-
-  function showCat(cat) {
-    body.innerHTML = '<button class="btn small ghost" id="backCat">' + L.back + '</button>' +
-      '<div class="cmdtext" style="margin-top:12px">' + cat.text + '</div>';
-    document.getElementById('backCat').onclick = () => showBlock(curBlock);
-    body.scrollIntoView({ block: 'start' });
-  }
-
-  Object.keys(blocks).forEach((key, i) => {
-    if (key === 'adm' && !IS_ADMIN) return;
-    const btn = document.createElement('button');
-    btn.dataset.key = key;
-    btn.textContent = blocks[key].label;
-    btn.onclick = () => showBlock(key);
-    seg.append(btn);
-    if (i === 0) showBlock(key);
-  });
-  if (!curBlock && Object.keys(blocks)[0]) showBlock(Object.keys(blocks)[0]);
-
   // Настройки (переключатели)
   const box = document.getElementById('settings');
   Object.keys(L.items).forEach(key => {
@@ -523,8 +632,19 @@
       '"' + (q.get(key) === '1' ? ' checked' : '') + '><span></span></label>';
     box.append(row);
   });
+  // Время тишины: часы от 00:00 до 23:00
+  const qf = document.getElementById('qf');
+  const qt = document.getElementById('qt');
+  for (let h = 0; h < 24; h++) {
+    const label = (h < 10 ? '0' : '') + h + ':00';
+    qf.add(new Option(label, h, false, h === quietFrom));
+    qt.add(new Option(label, h, false, h === quietTo));
+  }
+  document.querySelectorAll('#settings input').forEach(i => i.addEventListener('change', haptic));
+
   document.getElementById('saveBtn').onclick = () => {
-    const data = { action: 'settings' };
+    if (qf.value === qt.value) { alert(L.quietSame); return; }
+    const data = { action: 'settings', quiet_from: +qf.value, quiet_to: +qt.value };
     Object.keys(L.items).forEach(key => { data[key] = document.getElementById(key).checked ? 1 : 0; });
     send(data);
   };
