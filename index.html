@@ -7,153 +7,194 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #0b0b0d; --text: #f3f4f6; --muted: #9aa0ab; --line: rgba(255,255,255,.12);
-    --accent: #4fd1ee; --accent-text: #04141a; --ghost: rgba(255,255,255,.08); --danger: #ef5b5f;
-    --r: 12px;
+    --bg: #000; --panel: #0d0d0f; --text: #f4f4f5; --muted: #8b8b93;
+    --red: #ff2d3b; --red-dark: #b10f1c; --line: rgba(255,255,255,.08);
+    --r: 14px;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; padding-bottom: 96px; color: var(--text);
+    margin: 0; min-height: 100vh; padding-bottom: 104px; color: var(--text);
     font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
-    /* фон: цветные пятна; если рядом лежит файл bg.jpg, он подставится сам */
     background:
-      radial-gradient(circle at 15% 5%, rgba(79,209,238,.28), transparent 45%),
-      radial-gradient(circle at 92% 60%, rgba(139,92,246,.26), transparent 50%),
+      radial-gradient(120% 60% at 50% -12%, rgba(255,45,59,.34), transparent 60%),
       url('bg.jpg') center / cover fixed no-repeat,
       var(--bg);
     -webkit-tap-highlight-color: transparent;
   }
-  /* liquid glass: полупрозрачная панель с размытием фона и бликом сверху */
-  .glass, .card, .plan, .bottom {
-    background: linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.05));
-    border: 1px solid rgba(255,255,255,.16);
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    backdrop-filter: blur(20px) saturate(170%);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.05), 0 12px 32px rgba(0,0,0,.35);
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .top, .tab { position: relative; z-index: 1; }
+  .bottom { z-index: 2; }
+
+  /* стеклянные панели */
+  .card, .plan, .bottom, .sheet {
+    background: linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.02));
+    border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 36px rgba(0,0,0,.6);
   }
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 16px 8px; }
-  .hi { font-size: 22px; font-weight: 700; }
-  .who { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 18px 6px; }
+  .hi { font-size: 26px; font-weight: 800; letter-spacing: -.3px; }
+  .hi b { color: var(--red); }
+  .who { font-size: 13px; color: var(--muted); margin-top: 3px; }
   .avatar {
-    width: 44px; height: 44px; border-radius: 50%; flex: none; overflow: hidden;
-    background: linear-gradient(135deg, #22c3e6, #6366f1);
-    display: grid; place-items: center; font-weight: 700; font-size: 18px;
+    width: 46px; height: 46px; border-radius: 50%; flex: none; overflow: hidden;
+    background: radial-gradient(circle at 30% 25%, #ff5a64, var(--red-dark));
+    box-shadow: 0 0 0 2px rgba(255,45,59,.35), 0 6px 18px rgba(255,45,59,.35);
+    display: grid; place-items: center; font-weight: 800; font-size: 18px;
   }
-  .avatar.sm { width: 40px; height: 40px; font-size: 16px; }
+  .avatar.sm { width: 42px; height: 42px; font-size: 16px; box-shadow: none; }
+  .avatar.lg { width: 84px; height: 84px; font-size: 34px; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .tab { display: none; padding: 8px 16px 16px; }
+  .tab { display: none; padding: 10px 16px 18px; }
   .tab.active { display: block; }
-  h3 { font-size: 15px; margin: 20px 4px 10px; font-weight: 600; color: #d6dbe2; }
-  .card { position: relative; border-radius: 20px; padding: 16px; margin-bottom: 12px; }
-  .card::after {               /* блик поверх стекла, не перехватывает нажатия */
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; margin: 22px 6px 10px; font-weight: 700; color: var(--muted); }
+
+  .card { position: relative; border-radius: 22px; padding: 18px; margin-bottom: 12px; overflow: hidden; }
+  .card::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-    background: linear-gradient(120deg, rgba(255,255,255,.14), transparent 38%);
+    background: linear-gradient(115deg, rgba(255,255,255,.06), transparent 40%);
   }
-  .hero { background: linear-gradient(160deg, rgba(79,209,238,.30), rgba(99,102,241,.14) 60%, rgba(255,255,255,.04)); }
-  .title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .hero {
+    background: radial-gradient(110% 90% at 50% -10%, rgba(255,45,59,.55), transparent 62%), #0b0b0d;
+    border-color: rgba(255,45,59,.25); padding: 22px 18px 20px;
+  }
+  .hero::before {               /* красное свечение, как дуга на референсе */
+    content: ""; position: absolute; left: 50%; top: -90px; width: 260px; height: 260px;
+    transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,45,59,.55), transparent 65%); filter: blur(6px);
+  }
+  .hero > * { position: relative; }
+  .title { font-size: 21px; font-weight: 800; margin-bottom: 6px; letter-spacing: -.2px; }
   .title.s { font-size: 17px; }
-  .desc { font-size: 14px; color: #d3dae2; margin-bottom: 12px; }
+  .desc { font-size: 14px; color: #c9c9cf; margin-bottom: 12px; line-height: 1.4; }
   .muted { color: var(--muted); font-size: 14px; }
+
   .btn {
-    width: 100%; border: 0; border-radius: var(--r); padding: 13px; font-size: 16px; font-weight: 600;
-    background: var(--accent); color: var(--accent-text); cursor: pointer; margin-top: 8px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.35);
+    width: 100%; border: 0; border-radius: var(--r); padding: 14px; font-size: 16px; font-weight: 700;
+    background: linear-gradient(180deg, #ff4753, var(--red-dark)); color: #fff; cursor: pointer; margin-top: 8px;
+    box-shadow: 0 10px 26px rgba(255,45,59,.35), inset 0 1px 0 rgba(255,255,255,.25);
+    position: relative; overflow: hidden;
+    transition: transform .15s cubic-bezier(.2,.8,.2,1), opacity .2s, background-color .25s, box-shadow .25s;
   }
-  .btn:active { opacity: .75; }
-  .btn.ghost { background: rgba(255,255,255,.12); color: var(--text); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
-  .btn.danger { background: var(--danger); color: #fff; }
-  .btn.small { width: auto; padding: 9px 12px; font-size: 14px; margin-top: 0; }
+  .btn:active { transform: scale(.96); opacity: .9; }
+  .btn.ghost { background: rgba(255,255,255,.06); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+  .btn.danger { background: rgba(255,45,59,.12); color: #ff6b74; box-shadow: inset 0 0 0 1px rgba(255,45,59,.45); }
+  .btn.small { width: auto; padding: 10px 14px; font-size: 14px; margin-top: 0; }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .btns .btn { flex: 1; }
   input.text {
-    width: 100%; padding: 13px 14px; border-radius: var(--r); border: 1px solid var(--line);
-    background: rgba(0,0,0,.25); color: var(--text); font-size: 16px; text-transform: uppercase;
+    width: 100%; padding: 14px; border-radius: var(--r); border: 1px solid var(--line);
+    background: rgba(255,255,255,.04); color: var(--text); font-size: 16px; text-transform: uppercase;
+    transition: border-color .2s, box-shadow .2s;
   }
+  input.text:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,45,59,.2); }
+
   .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .plan { border-radius: 16px; padding: 14px 10px; text-align: center; }
-  .plan .name { font-size: 13px; color: var(--muted); }
-  .plan .price { font-size: 20px; font-weight: 700; margin: 6px 0 2px; }
-  .plan .unit { font-size: 12px; color: var(--muted); }
+  .plan { border-radius: 18px; padding: 16px 10px; text-align: center; transition: transform .2s; }
+  .plan:active { transform: scale(.97); }
+  .plan .name { font-size: 12px; color: var(--muted); }
+  .plan .price { font-size: 22px; font-weight: 800; margin: 6px 0 2px; color: #fff; }
+  .plan .unit { font-size: 11px; color: var(--muted); }
+
   .row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; gap: 12px;
   }
   .row:last-child { border-bottom: 0; }
   .label { color: var(--muted); }
   .step { display: flex; gap: 12px; align-items: center; padding: 10px 0; font-size: 15px; }
   .n {
-    width: 32px; height: 32px; border-radius: 10px; background: var(--ghost);
-    display: grid; place-items: center; font-weight: 700; flex: none;
+    width: 34px; height: 34px; border-radius: 11px; background: rgba(255,45,59,.14); color: var(--red);
+    display: grid; place-items: center; font-weight: 800; flex: none;
   }
-  .rev-avg { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .rev-avg { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
   .rev-avg small { font-size: 13px; color: var(--muted); font-weight: 400; }
-  .rev-item { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .rev-item .who2 { font-weight: 600; }
-  .rev-item .c { color: #d3dae2; margin-top: 4px; }
-  /* карточка человека: как в боте */
-  .pc-head { display: flex; gap: 12px; align-items: center; }
+  .rev-item { padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .rev-item .who2 { font-weight: 700; }
+  .rev-item .c { color: #c9c9cf; margin-top: 4px; }
+
+  /* карточки людей в «Чатах» */
+  .pc-head { display: flex; gap: 12px; align-items: center; cursor: pointer; }
   .pc-title { flex: 1; min-width: 0; }
-  .pname { font-weight: 700; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pname { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .psub { color: var(--muted); font-size: 13px; margin-top: 2px; }
-  .tag {
-    font-size: 11px; color: #fff; background: var(--danger); border-radius: 8px; padding: 3px 7px; flex: none;
-  }
+  .tag { font-size: 11px; color: #fff; background: var(--red); border-radius: 8px; padding: 3px 8px; flex: none; font-weight: 700; }
   .pc-rows { margin-top: 10px; }
-  .pc-rows .row { padding: 8px 0; font-size: 14px; }
+  .pc-rows .row { padding: 9px 0; font-size: 14px; }
   .pc-rows .row span:last-child { text-align: right; }
-  .hint { font-size: 13px; color: var(--muted); margin: 4px 4px 0; }
-  .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
-  .switch { position: relative; width: 46px; height: 28px; flex: none; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .switch span { position: absolute; inset: 0; background: rgba(255,255,255,.14); border-radius: 28px; transition: .2s; }
-  .switch span::before {
-    content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
-    background: #fff; border-radius: 50%; transition: .2s;
+  .hint { font-size: 13px; color: var(--muted); margin: 4px 6px 0; }
+  .more { font-size: 12px; color: var(--red); margin-top: 10px; font-weight: 700; }
+
+  /* полная карточка человека (поверх экрана) */
+  .sheet {
+    position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 18px 16px 40px;
+    background: #000; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+    transform: translateY(100%); transition: transform .38s cubic-bezier(.2,.8,.2,1);
   }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::before { transform: translateX(18px); }
+  .sheet.open { transform: none; }
+  .sheet-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .sheet-top .btn { width: auto; margin: 0; padding: 9px 14px; font-size: 14px; }
+  .sheet-head { text-align: center; margin: 6px 0 16px; }
+  .sheet-head .pname { font-size: 22px; white-space: normal; }
+
+  .cmd-row { display: block; text-align: left; padding: 15px 16px; margin-top: 8px; }
+  .cmd-card { margin-bottom: 10px; }
+  .cmd-code { font-family: ui-monospace, Menlo, monospace; color: var(--red); font-size: 16px; font-weight: 700; margin-top: 4px; word-break: break-word; }
+  .cmd-desc { font-size: 14px; color: #d6d6db; margin-top: 4px; line-height: 1.45; }
+  .stars { display: flex; justify-content: space-between; gap: 6px; }
+  .stars button {
+    flex: 1; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 12px;
+    color: #55555c; font-size: 26px; padding: 6px 0; cursor: pointer; transition: transform .15s, color .2s, background-color .2s;
+  }
+  .stars button.on { color: var(--red); background: rgba(255,45,59,.14); border-color: rgba(255,45,59,.4); }
+  .stars button:active { transform: scale(.92); }
+  textarea.text { font-family: inherit; }
+  /* переключатели и выбор времени */
+  .switch { position: relative; width: 50px; height: 30px; flex: none; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .switch span { position: absolute; inset: 0; background: rgba(255,255,255,.12); border-radius: 30px; transition: background-color .25s ease; }
+  .switch span::before {
+    content: ""; position: absolute; width: 24px; height: 24px; left: 3px; top: 3px; background: #fff; border-radius: 50%;
+    transition: transform .32s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  }
+  .switch:active span::before { width: 28px; }
+  .switch input:checked + span { background: var(--red); box-shadow: 0 0 14px rgba(255,45,59,.5); }
+  .switch input:checked + span::before { transform: translateX(20px); }
+  .switch input:checked:active + span::before { transform: translateX(16px); }
+  .sel {
+    background: rgba(255,255,255,.05); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; font-size: 15px;
+  }
+
+  /* нижняя панель: плавающая, чёрная, активная вкладка красная */
   .bottom {
-    position: fixed; left: 0; right: 0; bottom: 10px; margin: 0 10px; border-radius: 22px;
-    display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    background: rgba(18,20,26,.55);
+    position: fixed; left: 14px; right: 14px; bottom: 12px; border-radius: 26px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px;
+    background: rgba(12,12,14,.82);
   }
   .bottom button {
     background: none; border: 0; color: var(--muted); display: flex; flex-direction: column;
-    align-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 6px 0; border-radius: 14px;
+    align-items: center; gap: 3px; font-size: 11px; cursor: pointer; padding: 7px 0; border-radius: 20px;
+    position: relative; overflow: hidden;
+    transition: background-color .3s ease, color .3s ease;
   }
-  .bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-  .bottom button.active { color: var(--text); background: rgba(255,255,255,.1); }
-  .bottom button.active svg { stroke: var(--accent); }
+  .bottom button svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; transition: transform .3s cubic-bezier(.34,1.56,.64,1), stroke .25s ease; }
+  .bottom button.active { color: #fff; background: rgba(255,45,59,.16); }
+  .bottom button.active svg { stroke: var(--red); transform: translateY(-1px) scale(1.1); }
+  .bottom button:active svg { transform: scale(.9); }
 
-  /* ---- анимации ---- */
+  /* анимации */
   .tab.active { animation: tabIn .38s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes tabIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
   .tab.active .card { animation: cardIn .45s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  .top, .tab { position: relative; z-index: 1; }
-  .bottom { z-index: 2; }
-  .btn, .bottom button, .switch span, .switch span::before, .plan {
-    transition: background-color .25s ease, color .25s ease, transform .15s cubic-bezier(.2,.8,.2,1), opacity .2s ease, box-shadow .25s ease;
-  }
-  .btn:active { transform: scale(.96); opacity: 1; }
-  .btn, .bottom button { position: relative; overflow: hidden; }
-  .switch span::before { transition: transform .32s cubic-bezier(.34,1.56,.64,1), background-color .25s ease; }
-  .switch:active span::before { width: 26px; }
-  .switch input:checked:active + span::before { transform: translateX(14px); }
-  .bottom button svg { transition: transform .3s cubic-bezier(.34,1.56,.64,1), stroke .25s ease; }
-  .bottom button.active svg { transform: scale(1.12) translateY(-1px); }
-  .bottom button:active svg { transform: scale(.9); }
-  .plan:active { transform: scale(.97); }
   .ripple {
-    position: absolute; border-radius: 50%; background: rgba(255,255,255,.45);
+    position: absolute; border-radius: 50%; background: rgba(255,255,255,.35);
     transform: scale(0); animation: ripple .6s ease-out forwards; pointer-events: none;
   }
   @keyframes ripple { to { transform: scale(2.4); opacity: 0; } }
-  .sel {
-    background: rgba(0,0,0,.3); color: var(--text); border: 1px solid var(--line);
-    border-radius: 10px; padding: 8px 10px; font-size: 15px;
-  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -231,6 +272,9 @@
   <div id="chats"></div>
 </section>
 
+<!-- Полная карточка человека (поверх экрана) -->
+<div class="sheet" id="cardView"></div>
+
 <!-- Профиль -->
 <section class="tab" id="tab-profile">
   <div class="card">
@@ -248,6 +292,7 @@
     <div class="row"><span data-i18n="quietTo"></span><select class="sel" id="qt"></select></div>
   </div>
   <button class="btn" id="saveBtn" data-i18n="save"></button>
+  <button class="btn ghost" id="cmdsBtn" data-i18n="cmdsBtn"></button>
 </section>
 
 <nav class="bottom">
@@ -280,7 +325,7 @@
   const reg = q.get('reg') === '1';
   const active = q.get('act') === '1';
   const subStatus = q.get('sst') || '';
-  const BOT = q.get('bot') || '';
+  const BOT = q.get('bot') || 'ToshanskiWatch_bot';
   const quietFrom = Math.min(23, Math.max(0, parseInt(q.get('qf') || '0', 10) || 0));
   const quietTo = Math.min(23, Math.max(0, parseInt(q.get('qt') || '8', 10) || 0));
 
@@ -332,6 +377,8 @@
     photo: tgUser.photo_url || ''
   };
 
+const CMDS = {"ru": {"chat": {"label": "💬 Команды с человеком", "subs": [{"label": "☀️ Повседневные", "cmds": [{"cmd": "/pin, /unpin", "desc": "ответом на сообщение: закрепить и открепить"}, {"cmd": "/circle", "desc": "ответом на видео: сделать кружок прямо в чате"}, {"cmd": "/tr_en текст", "desc": "переведу и заменю твоё сообщение (en, ru, de, fr, es, ja и любой другой язык)"}, {"cmd": "/tr_ru ответом на чужое сообщение", "desc": "пришлю перевод сюда"}, {"cmd": "/langs", "desc": "языки"}, {"cmd": "/sum", "desc": "подробный отчёт по последним 50 сообщениям, включая гс и кружки (через Groq); ответом на сообщение — пересказ только его"}, {"cmd": "/note текст", "desc": "заметка в карточке («не отвечать до пятницы»)"}, {"cmd": "/note @юзер текст", "desc": "заметка любому человеку, даже не из этого чата"}, {"cmd": "/find слово", "desc": "поиск по истории этого чата"}, {"cmd": "/suggest (или /reply)", "desc": "3 варианта ответа (AI), можно ответом на сообщение"}, {"cmd": "/ask вопрос (или /ai)", "desc": "спросить AI по этой переписке"}]}, {"label": "🛡 Защитные", "cmds": [{"cmd": "/mute", "desc": "замутить, всё, что он пишет, удаляется"}, {"cmd": "/a_mute 17:00-18:00", "desc": "авто-мут, /a_mute_off — выключить"}, {"cmd": "/tapping", "desc": "«печатает», /tapping_off — выключить"}, {"cmd": "/voice", "desc": "«записывает гс», /voice_off — выключить"}, {"cmd": "/video", "desc": "«записывает кружок», /video_off — выключить"}, {"cmd": "/unmute", "desc": "снять мут"}, {"cmd": "/card", "desc": "карточка человека (придёт сюда)"}, {"cmd": "/save", "desc": "ответом на фото, видео, гс, кружок или одноразовое медиа: копия сюда"}, {"cmd": "/export", "desc": "экспорт переписки с человеком в .txt"}, {"cmd": "/wait 30м или /wait 2ч", "desc": "напомни, если не ответит"}, {"cmd": "/wait_off", "desc": "отменить ожидание"}, {"cmd": "/tpl имя", "desc": "отправить шаблон ответа ({name} = имя собеседника)"}]}, {"label": "🤡 Тролль", "cmds": [{"cmd": "/spam текст 5", "desc": "отправить сообщение несколько раз (до 100, пауза ~0.3 сек, раз в минуту)"}, {"cmd": "/echo", "desc": "повторять сообщения собеседника от твоего имени; /echo_off — выключить"}, {"cmd": "/cat", "desc": "прислать случайного котика с подписью «Держи котика!🐱»"}, {"cmd": "/ghost текст", "desc": "сообщение мелькнет у собеседника и удалится (лимит 10/сутки). Нужно право удалять сообщения"}]}]}, "bot": {"label": "🤖 Команды с ботом", "subs": [{"label": "☀️ Повседневные", "cmds": [{"cmd": "/cabinet", "desc": "личный кабинет с кнопками"}, {"cmd": "/settings", "desc": "настройки (в т.ч. ежедневный дайджест)"}, {"cmd": "/away", "desc": "автоответчик, /awaytext текст — текст ответа"}, {"cmd": "/tr_en текст", "desc": "перевод на любой язык (/tr_en, /tr_ru, /tr_de и т.д.), /langs — языки"}, {"cmd": "/circle", "desc": "видео в кружок: ответь /circle на видео или пришли видео с подписью /circle"}, {"cmd": "/note @юзер или ID текст", "desc": "заметка в карточке человека"}, {"cmd": "/remind 30м текст, /remind 18:00 текст или /remind 07.12.2026 18:00 текст", "desc": "напоминание (время по твоему часовому поясу)"}, {"cmd": "/remind_week", "desc": "напоминания на несколько дней: первая строка дата, ниже строки «ЧЧ:ММ текст»"}, {"cmd": "/remind_list", "desc": "активные напоминания"}, {"cmd": "/remind_del ID", "desc": "удалить одно, /remind_del all — удалить все"}, {"cmd": "/sum @юзер или ID", "desc": "сводка по последним 50 сообщениям с человеком, как в чате"}, {"cmd": "/find слово", "desc": "поиск по всей истории; /find @юзер слово — только с этим человеком"}, {"cmd": "/ask вопрос (или /ai)", "desc": "спросить AI; ответом на сообщение — с учётом него"}, {"cmd": "/suggest", "desc": "пиши в чате с человеком (3 варианта ответа AI)"}, {"cmd": "/digest", "desc": "сводка за сутки; авто: /settings → Ежедневный дайджест"}, {"cmd": "/auto", "desc": "статус авто-режимов"}, {"cmd": "/autosuggest on|off", "desc": "авто-подсказки, когда тебя нет в сети"}, {"cmd": "/autonote on|off", "desc": "авто-заметки в карточку собеседника"}, {"cmd": "/autotr on|off", "desc": "авто-перевод входящих на другой язык"}, {"cmd": "/tpl", "desc": "шаблоны ответов; /tpl add имя текст, /tpl del имя"}, {"cmd": "/wait_list", "desc": "кого жду ответа; /wait_off — сбросить все ожидания"}]}, {"label": "🛡 Защитные", "cmds": [{"cmd": "/card @юзер или ID", "desc": "карточка"}, {"cmd": "/mute @юзер или ID, /unmute, /mutes", "desc": "муты"}, {"cmd": "/a_mute ID 17:00-18:00", "desc": "авто-мут, /a_mute_off ID — выключить"}, {"cmd": "/tapping ID", "desc": "«печатает», /tapping_off ID — выключить"}, {"cmd": "/voice ID", "desc": "«записывает гс», /voice_off ID — выключить"}, {"cmd": "/video ID", "desc": "«записывает кружок», /video_off ID — выключить"}, {"cmd": "/saved", "desc": "последние файлы"}]}, {"label": "🔧 Технические", "cmds": [{"cmd": "/menu", "desc": "главное меню бота"}, {"cmd": "/settings", "desc": "настройки"}, {"cmd": "/status", "desc": "права"}, {"cmd": "/clean", "desc": "очистка файлов и текста, /clean — во всех чатах"}, {"cmd": "/tz +5", "desc": "часовой пояс относительно МСК"}, {"cmd": "/lang", "desc": "язык / language"}, {"cmd": "", "desc": "В /settings также: ежедневный дайджест, авто-подсказки, авто-заметки, авто-перевод"}, {"cmd": "", "desc": "В /settings: фильтр коротких удалений, фильтр мелких правок, тихие часы 00–08, умные удаления"}]}, {"label": "💎 Подписка", "cmds": [{"cmd": "/sub", "desc": "подписка и оплата (для себя, семейная или для друга)"}, {"cmd": "/family", "desc": "семейная подписка: участники (для владельца 1+2)"}, {"cmd": "/family_add ID", "desc": "добавить участника, если есть место"}, {"cmd": "/family_del ID", "desc": "удалить участника"}, {"cmd": "/promo КОД", "desc": "активировать промокод"}]}, {"label": "🎵 Музыка и видео", "cmds": [{"cmd": "/dl ссылка", "desc": "скачать видео или картинку. Или просто пришли ссылку."}, {"cmd": "/mp3 ссылка", "desc": "только звук"}, {"cmd": "/search название автор", "desc": "найти музыку на YouTube и скачать как MP3"}, {"cmd": "/create Название", "desc": "создать плейлист"}, {"cmd": "/playlists", "desc": "мои плейлисты"}]}]}, "adm": {"label": "🛠 Админ-команды", "subs": [{"label": "💎 Подписки", "cmds": [{"cmd": "/give ID 10", "desc": "выдать подписку на 10 дней (любое число дней)"}, {"cmd": "/give ID forever", "desc": "выдать навсегда"}, {"cmd": "/give_family ID ID ID ДНИ", "desc": "выдать семейную подписку (до 3 человек)"}, {"cmd": "/give_family 111,222,333 forever", "desc": "навсегда"}, {"cmd": "/revoke ID", "desc": "снять подписку"}, {"cmd": "/subs", "desc": "подписчики и сумма оплат Stars"}]}, {"label": "🎟 Промокоды", "cmds": [{"cmd": "", "desc": "/promo_create КОД ДНИ АКТИВАЦИИ (-1 = безлимит)"}, {"cmd": "/promo_list", "desc": "список"}, {"cmd": "/promo_info КОД", "desc": "кто активировал"}, {"cmd": "/promo_del КОД", "desc": "удалить"}]}, {"label": "🔓 Доступ", "cmds": [{"cmd": "/allow ID", "desc": "бесплатный доступ без подписки"}, {"cmd": "/disallow ID", "desc": "убрать бесплатный доступ"}]}, {"label": "🧰 Прочее", "cmds": [{"cmd": "/stats", "desc": "подключения, сообщения в базе, размер файлов"}, {"cmd": "/admhelp", "desc": "эта справка"}]}, {"label": "🚫 Ограничения", "cmds": [{"cmd": "/block ID ПРИЧИНА", "desc": "заблокировать пользователя навсегда"}, {"cmd": "/unblock ID", "desc": "снять блокировку"}, {"cmd": "", "desc": "В карточке человека: кнопки «Блок» / «Вернуть»"}]}, {"label": "📣 Рассылка", "cmds": [{"cmd": "/all текст", "desc": "отправить сообщение всем пользователям бота"}]}]}}, "en": {"chat": {"label": "💬 Commands with a person", "subs": [{"label": "☀️ Everyday", "cmds": [{"cmd": "/pin, /unpin", "desc": "as a reply to a message: pin and unpin"}, {"cmd": "/circle", "desc": "as a reply to a video: make a video note right in the chat"}, {"cmd": "/tr_en text", "desc": "I will translate and replace your message (en, ru, de, fr, es, ja or any other language)"}, {"cmd": "/tr_ru as a reply to someone else's message", "desc": "I will send the translation here"}, {"cmd": "/langs", "desc": "languages"}, {"cmd": "/sum", "desc": "detailed report on the last 50 messages, including voice messages and circles (via Groq); as a reply to a message: a retelling of only that one"}, {"cmd": "/note text", "desc": "note on the person's card («do not reply until Friday»)"}, {"cmd": "/note @user text", "desc": "a note for any person, even not from this chat"}, {"cmd": "/find word", "desc": "search this chat history"}, {"cmd": "/suggest (or /reply)", "desc": "3 AI reply options, can be a reply to a message"}, {"cmd": "/ask question (or /ai)", "desc": "ask AI about this conversation"}]}, {"label": "🛡 Protection", "cmds": [{"cmd": "/mute", "desc": "mute: everything they write gets deleted"}, {"cmd": "/a_mute 17:00-18:00", "desc": "auto-mute, /a_mute_off — turn off"}, {"cmd": "/tapping", "desc": "shows «typing», /tapping_off — turn off"}, {"cmd": "/voice", "desc": "shows «recording voice», /voice_off — turn off"}, {"cmd": "/video", "desc": "shows «recording video», /video_off — turn off"}, {"cmd": "/unmute", "desc": "unmute"}, {"cmd": "/card", "desc": "the person's card (sent here)"}, {"cmd": "/save", "desc": "as a reply to a photo, video, voice message, video note or view-once media: a copy here"}, {"cmd": "/export", "desc": "export the chat history with the person to a .txt file"}, {"cmd": "/wait 30m or /wait 2h", "desc": "remind me if they do not reply"}, {"cmd": "/wait_off", "desc": "cancel the wait"}, {"cmd": "/tpl name", "desc": "send a reply template ({name} = contact name)"}]}, {"label": "🤡 Troll", "cmds": [{"cmd": "/spam text 5", "desc": "send a message several times (up to 100, ~0.3 sec apart, once a minute)"}, {"cmd": "/echo", "desc": "repeat the person's messages as you, while on; /echo_off — turn it off"}, {"cmd": "/cat", "desc": "send a random cat picture with the caption «Держи котика!🐱»"}, {"cmd": "/ghost text", "desc": "message flashes for the contact and is deleted (limit 10/day). Needs delete permission"}]}]}, "bot": {"label": "🤖 Commands with the bot", "subs": [{"label": "☀️ Everyday", "cmds": [{"cmd": "/cabinet", "desc": "personal cabinet with buttons"}, {"cmd": "/settings", "desc": "settings (including daily digest)"}, {"cmd": "/away", "desc": "auto-reply, /awaytext text — reply text"}, {"cmd": "/tr_en text", "desc": "translation to any language (/tr_en, /tr_ru, /tr_de, etc.), /langs — languages"}, {"cmd": "/circle", "desc": "video to a video note: reply /circle to a video, or send a video with the caption /circle"}, {"cmd": "/note @user or ID text", "desc": "note on the person's card"}, {"cmd": "/remind 30m text, /remind 18:00 text, or /remind 07.12.2026 18:00 text", "desc": "reminder (your time zone)"}, {"cmd": "/remind_week", "desc": "reminders for several days: the first line is the date, below it «HH:MM text» lines"}, {"cmd": "/remind_list", "desc": "active reminders"}, {"cmd": "/remind_del ID", "desc": "delete one, /remind_del all — delete all"}, {"cmd": "/sum @user or ID", "desc": "summary of the last 50 messages with this person, same as in the chat"}, {"cmd": "/find word", "desc": "search all history; /find @user word — only with this person"}, {"cmd": "/ask question (or /ai)", "desc": "ask AI; as a reply to a message — with that context"}, {"cmd": "/suggest", "desc": "type it in a chat with a person (3 AI reply options)"}, {"cmd": "/digest", "desc": "last 24h summary; auto: /settings → Daily digest"}, {"cmd": "/auto", "desc": "auto-modes status"}, {"cmd": "/autosuggest on|off", "desc": "auto reply suggestions while you are away"}, {"cmd": "/autonote on|off", "desc": "auto notes on the contact card"}, {"cmd": "/autotr on|off", "desc": "auto-translate incoming messages in another language"}, {"cmd": "/tpl", "desc": "reply templates; /tpl add name text, /tpl del name"}, {"cmd": "/wait_list", "desc": "active reply waits; /wait_off — clear all waits"}]}, {"label": "🛡 Protection", "cmds": [{"cmd": "/card @user or ID", "desc": "card"}, {"cmd": "/mute @user or ID, /unmute, /mutes", "desc": "mutes"}, {"cmd": "/a_mute ID 17:00-18:00", "desc": "auto-mute, /a_mute_off ID — turn off"}, {"cmd": "/tapping ID", "desc": "shows «typing», /tapping_off ID — turn off"}, {"cmd": "/voice ID", "desc": "shows «recording voice», /voice_off ID — turn off"}, {"cmd": "/video ID", "desc": "shows «recording video», /video_off ID — turn off"}, {"cmd": "/saved", "desc": "recent files"}]}, {"label": "🔧 Technical", "cmds": [{"cmd": "/menu", "desc": "main bot menu"}, {"cmd": "/settings", "desc": "settings"}, {"cmd": "/status", "desc": "permissions"}, {"cmd": "/clean", "desc": "clean up files and text, /clean — in all chats"}, {"cmd": "/tz +5", "desc": "time zone relative to MSK"}, {"cmd": "/lang", "desc": "language"}, {"cmd": "", "desc": "In /settings also: daily digest, auto-suggestions, auto-notes, auto-translate"}, {"cmd": "", "desc": "In /settings: filter short deletions, filter minor edits, quiet hours 00–08, smart deletions"}]}, {"label": "💎 Subscription", "cmds": [{"cmd": "/sub", "desc": "subscription and payment (for yourself, family, or a friend)"}, {"cmd": "/family", "desc": "family subscription: members (for the owner of a 1+2 family)"}, {"cmd": "/family_add ID", "desc": "add a member if there is a free spot"}, {"cmd": "/family_del ID", "desc": "remove a member"}, {"cmd": "/promo CODE", "desc": "activate a promo code"}]}, {"label": "🎵 Music and video", "cmds": [{"cmd": "/dl link", "desc": "download a video or picture. Or just send the link."}, {"cmd": "/mp3 link", "desc": "audio only"}, {"cmd": "/search title artist", "desc": "find music on YouTube and download it as MP3"}, {"cmd": "/create Name", "desc": "create a playlist"}, {"cmd": "/playlists", "desc": "my playlists"}]}]}, "adm": {"label": "🛠 Admin commands", "subs": [{"label": "💎 Subscriptions", "cmds": [{"cmd": "/give ID 10", "desc": "grant a subscription for 10 days (any number of days)"}, {"cmd": "/give ID forever", "desc": "grant forever"}, {"cmd": "/give_family ID ID ID DAYS", "desc": "grant a family subscription (up to 3 people)"}, {"cmd": "/give_family 111,222,333 forever", "desc": "forever"}, {"cmd": "/revoke ID", "desc": "remove the subscription"}, {"cmd": "/subs", "desc": "subscribers and Stars payment total"}]}, {"label": "🎟 Promo codes", "cmds": [{"cmd": "", "desc": "/promo_create CODE DAYS ACTIVATIONS (-1 = unlimited)"}, {"cmd": "/promo_list", "desc": "list"}, {"cmd": "/promo_info CODE", "desc": "who activated it"}, {"cmd": "/promo_del CODE", "desc": "delete"}]}, {"label": "🔓 Access", "cmds": [{"cmd": "/allow ID", "desc": "free access without a subscription"}, {"cmd": "/disallow ID", "desc": "remove free access"}]}, {"label": "🧰 Other", "cmds": [{"cmd": "/stats", "desc": "connections, messages in the database, file size"}, {"cmd": "/admhelp", "desc": "this help"}]}, {"label": "🚫 Restrictions", "cmds": [{"cmd": "/block ID REASON", "desc": "permanently block a user"}, {"cmd": "/unblock ID", "desc": "remove the block"}, {"cmd": "", "desc": "On a person's card: «Block» / «Restore» buttons"}]}, {"label": "📣 Broadcast", "cmds": [{"cmd": "/all text", "desc": "send a message to all bot users"}]}]}}};
+
   const T = {
     ru: {
       hiName: 'Привет', guest: 'Гость',
@@ -340,10 +387,16 @@
       winterTitle: 'Зимний режим', winterDesc: 'Снежинки на фоне',
       chatsHint: 'Карточка откроется в чате с ботом. Кнопки работают так же, как в боте.',
       openCard: 'Карточка в боте', mute: 'Замутить', unmute: 'Снять мут', muted: 'в муте', noUser: 'без юзернейма',
+      moreTap: 'Нажмите на карточку, чтобы открыть полностью', back: 'Назад', muteState: 'Мут', yes2: 'да', no2: 'нет',
+      cmdsBtn: '📖 Список команд', cmdCol: 'Команда', descCol: 'Пояснение', toList: 'К списку команд',
       regYear: 'Аккаунт создан', seenSince: 'Бот видит с', msgsSaved: 'Сообщений сохранено',
       access: 'Доступ к боту', allowed: 'есть', limited: 'ограничен', note: 'Заметка', noPeople: 'Пока никого нет. Люди появятся, когда напишут после подключения бота.',
       reviews: 'Отзывы', reviewsAll: 'Все отзывы', reviewLeave: 'Оставить отзыв',
       noReviews: 'Пока нет отзывов', anon: 'Аноним', avgLabel: 'средняя оценка',
+      reviewsMore: 'Показаны последние 10 отзывов', alreadyReviewed: 'Вы уже оставили отзыв. Один человек — один отзыв.',
+      rateLabel: 'Ваша оценка', commentPh: 'Комментарий (необязательно, до 100 символов)', hideName: 'Скрыть моё имя и ID',
+      rewardHint: 'За отзыв вы получите бонус: столько дней, сколько звёзд.', sendReview: 'Отправить отзыв',
+      pickRating: 'Выберите оценку.', needReg: 'Сначала зарегистрируйтесь.',
       howto: 'Как подключить',
       step1: 'Зарегистрируйтесь или возьмите пробный период',
       step2: 'Купите тариф во вкладке «Подписка»',
@@ -377,10 +430,16 @@
       winterTitle: 'Winter mode', winterDesc: 'Snowflakes in the background',
       chatsHint: 'The card opens in the chat with the bot. Buttons work the same as in the bot.',
       openCard: 'Card in the bot', mute: 'Mute', unmute: 'Unmute', muted: 'muted', noUser: 'no username',
+      moreTap: 'Tap the card to open it fully', back: 'Back', muteState: 'Muted', yes2: 'yes', no2: 'no',
+      cmdsBtn: '📖 Command list', cmdCol: 'Command', descCol: 'Explanation', toList: 'To the command list',
       regYear: 'Account created', seenSince: 'Bot sees since', msgsSaved: 'Messages saved',
       access: 'Bot access', allowed: 'yes', limited: 'limited', note: 'Note', noPeople: 'No one yet. People appear once they write after the bot is connected.',
       reviews: 'Reviews', reviewsAll: 'All reviews', reviewLeave: 'Leave a review',
       noReviews: 'No reviews yet', anon: 'Anonymous', avgLabel: 'average rating',
+      reviewsMore: 'Showing the latest 10 reviews', alreadyReviewed: 'You have already left a review. One person, one review.',
+      rateLabel: 'Your rating', commentPh: 'Comment (optional, up to 100 characters)', hideName: 'Hide my name and ID',
+      rewardHint: 'You get a bonus for a review: as many days as stars.', sendReview: 'Send review',
+      pickRating: 'Choose a rating.', needReg: 'Register first.',
       howto: 'How to start',
       step1: 'Register or start the free trial',
       step2: 'Buy a plan in the Subscription tab',
@@ -421,10 +480,10 @@
   const runCb = data => send({ action: 'cb', data: data });
   const runCmd = text => send({ action: 'cmd', text: text });
   // Регистрация и пробный период: открываем чат с ботом по ссылке /start (без sendData)
-  function openBot(arg, fallbackAction) {
-    if (!BOT) { send({ action: fallbackAction }); return; }
+  function openBot(arg) {
     const link = 'https://t.me/' + BOT + '?start=' + arg;
-    try { tg.openTelegramLink(link); } catch (e) { window.open(link, '_blank'); }
+    try { if (tg.openTelegramLink) { tg.openTelegramLink(link); return; } } catch (e) {}
+    window.open(link, '_blank');
   }
 
   function escapeHtml(s) {
@@ -467,7 +526,7 @@
   if (!reg) {
     hero.innerHTML = '<div class="title">' + L.welcomeTitle + '</div><div class="desc">' + L.welcomeDesc +
       '</div><button class="btn" id="regBtn">' + L.register + '</button>';
-    document.getElementById('regBtn').onclick = () => openBot('reg', 'register');
+    document.getElementById('regBtn').onclick = () => openBot('reg');
   } else if (active) {
     hero.innerHTML = '<div class="title">' + L.activeTitle + '</div><div class="desc"></div>' +
       '<button class="btn ghost" id="subBtn">' + L.subTitle + '</button>';
@@ -476,7 +535,7 @@
   } else {
     hero.innerHTML = '<div class="title">' + L.noSubTitle + '</div><div class="desc">' + L.noSubDesc +
       '</div><button class="btn" id="trialBtn">' + L.trial + '</button>';
-    document.getElementById('trialBtn').onclick = () => openBot('trial', 'start');
+    document.getElementById('trialBtn').onclick = () => openBot('trial');
   }
 
   // Промокод
@@ -485,6 +544,130 @@
     if (!code) { alert(L.promoEmpty); return; }
     runCmd('/promo ' + code);
   };
+
+  // Полная карточка человека в приложении (как в боте)
+  const cardView = document.getElementById('cardView');
+  function showCard(c) {
+    const rows = [
+      [L.uid, c.uid],
+      [L.regYear, '≈ ' + c.regY],
+      [L.seenSince, c.seen || '—'],
+      [L.msgsSaved, c.msgs],
+      [L.access, c.blocked ? L.limited : L.allowed],
+      [L.muteState, c.muted ? L.yes2 : L.no2]
+    ];
+    cardView.innerHTML =
+      '<div class="sheet-top">' +
+        '<button class="btn ghost" id="cardBack">‹ ' + L.back + '</button>' +
+        (c.muted ? '<span class="tag">' + L.muted + '</span>' : '') +
+      '</div>' +
+      '<div class="sheet-head">' +
+        '<div class="avatar lg" style="margin:0 auto">' + escapeHtml((c.name || '?').charAt(0).toUpperCase()) + '</div>' +
+        '<div class="pname" style="margin-top:12px">' + escapeHtml(c.name || '—') + '</div>' +
+        '<div class="psub">' + (c.uname ? '@' + escapeHtml(c.uname) : L.noUser) + '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        rows.map(([k, v]) => '<div class="row"><span class="label">' + k + '</span><span>' +
+          escapeHtml(v) + '</span></div>').join('') +
+      '</div>' +
+      (c.note ? '<div class="card"><div class="label" style="margin-bottom:6px">' + L.note + '</div>' +
+        '<div>' + escapeHtml(c.note) + '</div></div>' : '') +
+      '<button class="btn" id="cardMute">' + (c.muted ? L.unmute : L.mute) + '</button>' +
+      '<button class="btn ghost" id="cardOpenBot">' + L.openCard + '</button>';
+    document.getElementById('cardBack').onclick = () => cardView.classList.remove('open');
+    document.getElementById('cardMute').onclick = () => runCb((c.muted ? 'unm:' : 'mute:') + c.uid);
+    document.getElementById('cardOpenBot').onclick = () => runCb('card:' + c.uid);
+    cardView.classList.add('open');
+    cardView.scrollTop = 0;
+  }
+
+  // Отзывы в приложении: полный список и форма отзыва
+  function sheetTop(title) {
+    return '<div class="sheet-top"><button class="btn ghost" id="sheetBack">‹ ' + L.back + '</button>' +
+      '<span class="muted">' + title + '</span></div>';
+  }
+  function openSheet(html, onBack) {
+    cardView.innerHTML = html;
+    cardView.classList.add('open');
+    cardView.scrollTop = 0;
+    const back = document.getElementById('sheetBack');
+    if (back) back.onclick = onBack || (() => cardView.classList.remove('open'));
+  }
+  function showAllReviews() {
+    let body = '<div class="rev-avg">★ ' + REV.avg + ' <small>' + L.avgLabel + ' · ' + REV.n + '</small></div>';
+    if (!REV.items.length) body += '<div class="muted">' + L.noReviews + '</div>';
+    REV.items.forEach(([name, rating, comment]) => {
+      body += '<div class="card"><div class="who2">' + (name ? escapeHtml(name) : L.anon) + ' · ★ ' + rating +
+        '</div>' + (comment ? '<div class="c">' + escapeHtml(comment) + '</div>' : '') + '</div>';
+    });
+    if (REV.n > REV.items.length) body += '<div class="hint">' + L.reviewsMore + '</div>';
+    openSheet(sheetTop(L.reviews) + body + '<button class="btn" id="goWrite">' + L.reviewLeave + '</button>');
+    document.getElementById('goWrite').onclick = () => showWriteReview();
+  }
+  function showWriteReview() {
+    if (!reg) {
+      openSheet(sheetTop(L.reviewLeave) + '<div class="card muted">' + L.needReg + '</div>' +
+        '<button class="btn" id="regFromSheet">' + L.register + '</button>');
+      document.getElementById('regFromSheet').onclick = () => openBot('reg');
+      return;
+    }
+    if (REV.mine) {
+      openSheet(sheetTop(L.reviewLeave) + '<div class="card muted">' + L.alreadyReviewed + '</div>');
+      return;
+    }
+    let rating = 0;
+    openSheet(sheetTop(L.reviewLeave) +
+      '<div class="card"><div class="label" style="margin-bottom:10px">' + L.rateLabel + '</div>' +
+      '<div class="stars" id="stars">' + [1, 2, 3, 4, 5].map(n => '<button data-r="' + n + '">★</button>').join('') + '</div>' +
+      '<textarea class="text" id="rvText" maxlength="100" rows="3" placeholder="' + L.commentPh + '" ' +
+        'style="text-transform:none;margin-top:12px;resize:none"></textarea>' +
+      '<label class="row" style="border:0;padding:12px 0 0"><span>' + L.hideName + '</span>' +
+        '<span class="switch"><input type="checkbox" id="rvHide"><span></span></span></label>' +
+      '<div class="hint" style="margin-top:10px">' + L.rewardHint + '</div></div>' +
+      '<button class="btn" id="rvSend">' + L.sendReview + '</button>');
+    const stars = [...document.querySelectorAll('#stars button')];
+    stars.forEach(b => b.onclick = () => {
+      rating = +b.dataset.r;
+      stars.forEach(x => x.classList.toggle('on', +x.dataset.r <= rating));
+      haptic();
+    });
+    document.getElementById('rvSend').onclick = () => {
+      if (!rating) { alert(L.pickRating); return; }
+      send({ action: 'review', rating: rating,
+        comment: document.getElementById('rvText').value.trim(),
+        hide: document.getElementById('rvHide').checked ? 1 : 0 });
+    };
+  }
+
+  // Список команд, как в боте: группа → категория → блоки «Команда / Пояснение»
+  function showCommands() {
+    const G = CMDS[lang];
+    const groups = ['chat', 'bot'].concat(IS_ADMIN ? ['adm'] : []);
+    openSheet(sheetTop(L.cmdsBtn) +
+      groups.map(g => '<button class="btn ghost cmd-row" data-g="' + g + '">' + escapeHtml(G[g].label) + '</button>').join(''),
+      () => cardView.classList.remove('open'));
+    document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => showGroup(b.dataset.g));
+  }
+  function showGroup(g) {
+    const G = CMDS[lang][g];
+    openSheet(sheetTop(G.label) +
+      G.subs.map((sub, i) => '<button class="btn ghost cmd-row" data-s="' + i + '">' + escapeHtml(sub.label) + '</button>').join('') +
+      '<button class="btn ghost cmd-row" id="toList">' + L.toList + '</button>', () => showCommands());
+    document.getElementById('toList').onclick = () => showCommands();
+    document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => showSub(g, +b.dataset.s));
+  }
+  function showSub(g, i) {
+    const sub = CMDS[lang][g].subs[i];
+    const cards = sub.cmds.map(c => c.cmd
+      ? '<div class="card cmd-card"><div class="label">' + L.cmdCol + '</div>' +
+          '<div class="cmd-code">' + escapeHtml(c.cmd) + '</div>' +
+          '<div class="label" style="margin-top:12px">' + L.descCol + '</div>' +
+          '<div class="cmd-desc">' + escapeHtml(c.desc) + '</div></div>'
+      : '<div class="card cmd-desc">' + escapeHtml(c.desc) + '</div>').join('');
+    openSheet(sheetTop(sub.label) + cards +
+      '<button class="btn ghost cmd-row" id="toGroup">' + L.toList + '</button>', () => showGroup(g));
+    document.getElementById('toGroup').onclick = () => showGroup(g);
+  }
 
   // Зимний режим: снежинки на фоне. Состояние помним на этом устройстве.
   let snowCanvas = null, snowRaf = 0, snowFlakes = [];
@@ -565,7 +748,7 @@
     ];
     if (c.note) rows.push([L.note, c.note]);
     el.innerHTML =
-      '<div class="pc-head">' +
+      '<div class="pc-head" data-open="1">' +
         '<div class="avatar sm">' + escapeHtml((c.name || '?').charAt(0).toUpperCase()) + '</div>' +
         '<div class="pc-title"><div class="pname">' + escapeHtml(c.name || '—') + '</div>' +
         '<div class="psub">' + (c.uname ? '@' + escapeHtml(c.uname) : L.noUser) + '</div></div>' +
@@ -575,6 +758,7 @@
         rows.map(([k, v]) => '<div class="row"><span class="label">' + k + '</span><span>' +
           escapeHtml(v) + '</span></div>').join('') +
       '</div>' +
+      '<div class="more">' + L.moreTap + '</div>' +
       '<div class="btns">' +
         '<button class="btn small ghost" data-act="card">' + L.openCard + '</button>' +
         '<button class="btn small ' + (c.muted ? 'ghost' : 'danger') + '" data-act="mute">' +
@@ -582,6 +766,7 @@
       '</div>';
     el.style.animationDelay = (chatBox.children.length * 70) + 'ms';
     el.querySelector('[data-act="card"]').onclick = () => runCb('card:' + c.uid);
+    el.querySelector('.pc-head').onclick = () => showCard(c);
     el.querySelector('[data-act="mute"]').onclick = () => runCb((c.muted ? 'unm:' : 'mute:') + c.uid);
     chatBox.append(el);
   });
@@ -592,7 +777,7 @@
     rv.innerHTML = '<div class="muted">' + L.noReviews + '</div>';
   } else {
     let html = '<div class="rev-avg">★ ' + REV.avg + ' <small>' + L.avgLabel + '</small></div>';
-    (REV.items || []).forEach(([name, rating, comment]) => {
+    (REV.items || []).slice(0, 3).forEach(([name, rating, comment]) => {
       const who = name ? escapeHtml(name) : L.anon;
       html += '<div class="rev-item"><div class="who2">' + who + ' · ★ ' + rating + '</div>' +
         (comment ? '<div class="c">' + escapeHtml(comment) + '</div>' : '') + '</div>';
@@ -602,8 +787,8 @@
   rv.insertAdjacentHTML('beforeend',
     '<div class="btns"><button class="btn small ghost" id="revAll">' + L.reviewsAll + '</button>' +
     '<button class="btn small" id="revLeave">' + L.reviewLeave + '</button></div>');
-  document.getElementById('revAll').onclick = () => runCb('rev:home');
-  document.getElementById('revLeave').onclick = () => runCb('rev:home');
+  document.getElementById('revAll').onclick = () => showAllReviews();
+  document.getElementById('revLeave').onclick = () => showWriteReview();
 
   // Вкладка «Подписка»: тарифы для себя, семейные и подарок
   function planCards(box, prices, keys) {
@@ -649,6 +834,7 @@
   }
   document.querySelectorAll('#settings input').forEach(i => i.addEventListener('change', haptic));
 
+  document.getElementById('cmdsBtn').onclick = () => showCommands();
   document.getElementById('saveBtn').onclick = () => {
     if (qf.value === qt.value) { alert(L.quietSame); return; }
     const data = { action: 'settings', quiet_from: +qf.value, quiet_to: +qt.value };
